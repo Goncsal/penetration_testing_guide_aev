@@ -23,6 +23,11 @@ Others: `-X POST`, `-d 'a=FUZZ'`, `-H 'Cookie: x=y'`, `-b 'cookie'`, `-e .bak,.p
 # paths: course list first, then generic
 ffuf -u $T/FUZZ -w wordlists/web/aev-paths.txt -mc all -fc 404
 ffuf -u $T/FUZZ -w wordlists/web/common.txt -mc all -fc 404 -ac
+# two-level paths (/x/y where /x alone is 404): two keywords, every combination (clusterbomb).
+# size = |A| x |B| requests, so keep the first list small
+ffuf -u $T/A/B -w wordlists/web/aev-paths.txt:A -w wordlists/web/common.txt:B -mc all -fc 404
+# known first level: just fuzz under it
+ffuf -u $T/debug/FUZZ -w wordlists/web/common.txt -mc all -fc 404
 # files + extensions
 ffuf -u $T/FUZZ -w wordlists/web/common.txt -e .bak,.old,.txt,.php,.py,.zip,.sql -mc 200 -ac
 # backup of a known file
@@ -53,3 +58,8 @@ ffuf -u "$T/?q=FUZZ" -w wordlists/xss/xss-payloads.txt -mr 'onerror'
   to know what to filter.
 - Raw request from Burp: save to `req.txt` with `FUZZ` inside, `ffuf -request req.txt -request-proto http -w ...`.
 - Many 200s of the same size = soft-404 → use `-fs` or `-ac`.
+- Fuzz directories **with and without** a trailing slash (`$T/FUZZ` and `$T/FUZZ/`): some apps 404
+  on `/public` and only answer `/public/` (leak3). Flask's `308` redirect is not in ffuf's default
+  `-mc` either, so always pass `-mc all -fc 404`.
+- `-recursion` only goes into directories it *found* (matched results). If `/debug` is 404 and
+  filtered, it never recurses into it → use the two-keyword clusterbomb above instead.

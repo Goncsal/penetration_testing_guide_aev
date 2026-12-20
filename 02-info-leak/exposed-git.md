@@ -11,6 +11,23 @@ curl -s $T/.git/COMMIT_EDITMSG
 curl -s $T/.git/packed-refs
 ```
 
+## What's inside `.git/` (know it by heart — ffuf won't find most of it)
+| Path | Plain text? | What it tells you |
+|---|---|---|
+| `HEAD` | yes | current branch (`ref: refs/heads/main`) |
+| `config` | yes | remote URL, sometimes creds (often a decoy) |
+| `logs/HEAD` | yes | **every commit/checkout/reset: old hash, new hash, author, message** |
+| `logs/refs/heads/<branch>` | yes | same, per branch |
+| `COMMIT_EDITMSG` | yes | last commit message |
+| `ORIG_HEAD`, `FETCH_HEAD` | yes | hashes from before a reset/merge/fetch → "thrown away" work |
+| `refs/heads/<branch>`, `packed-refs` | yes | hash each branch points to |
+| `description`, `info/exclude` | yes | rarely useful |
+| `index` | binary | list of tracked filenames (`git ls-files` after dump) |
+| `objects/xx/yyyy…` | zlib | commits, trees, file contents → needs git-dumper or zlib |
+
+`logs/` is git's **reflog**: it keeps commits even after `git reset` / amend, which is why
+"changes thrown away" still show up there.
+
 ## Dump and rebuild the repo
 ```bash
 pip install git-dumper

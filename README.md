@@ -39,6 +39,7 @@ Every technique note has the same shape: **Signs → Confirm → Exploit → Byp
 | [scripts](scripts/README.md) | Reusable Python exploits (generic, take URL/args) |
 | [wordlists](wordlists/README.md) | Curated lists (SecLists subsets + course-specific lists) |
 | [challenges](challenges/README.md) | The 57 known course challenges → which note solves them |
+| [challenges/writeups](challenges/writeups/README.md) | My own write-ups of the practice challs, by type → chall |
 
 ## Conventions
 
