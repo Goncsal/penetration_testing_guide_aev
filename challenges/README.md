@@ -3,6 +3,10 @@
 Use this to (a) practise on known challenges with the local docker setup, and (b) recognise the
 same pattern in new ones. Lab host = `<name>.chal.deti`; local = `127.0.0.1:<port>`.
 
+**How to confirm each one is vulnerable** (the probe and what you see): the per-chall table at the end of
+[00-start/10-is-it-vulnerable.md](../00-start/10-is-it-vulnerable.md#course-challs-the-probe-that-confirms-each-one).
+Midterm 2026 challs (mt1/mt3/mt4/mt9): [midterm-2026/](midterm-2026/README.md).
+
 ## auth
 | Chall | Port | Title | Vulnerability | Note |
 |---|---|---|---|---|

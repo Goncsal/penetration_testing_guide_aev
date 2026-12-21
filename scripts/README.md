@@ -34,23 +34,26 @@ where payloads go; `-c 'name=value'` sends a cookie.
 | `waf_variants.py` | HPP / double-encoding / newline variants | [cmdi-waf-evasion](../05-injection/cmdi-waf-evasion.md) |
 | `blind_cmd_time.py` | read a file via time-based blind cmdi | [cmdi-blind-oob](../05-injection/cmdi-blind-oob.md) |
 | `ssti_probe.py` | detect engine + RCE | [ssti](../05-injection/ssti.md) |
+| `ssti_filter_probe.py` | Jinja2 behind a blocklist: which words are blocked, where the chain breaks, try payloads (stored output via `--view`) | [ssti](../05-injection/ssti.md) |
 | `xxe_send.py` | XXE file read (raw + form) | [xxe](../05-injection/xxe.md) |
 | `pickle_payload.py` | pickle RCE/file-read blob | [deserialization](../05-injection/deserialization.md) |
 | **sqli/** | | |
-| `sqli_probe.py` | detect + suggest technique | [detection](../06-sqli/detection.md) |
-| `union_dump.py` | column count, reflected col, dump | [union-based](../06-sqli/union-based.md) |
-| `error_extract.py` | updatexml/extractvalue paging | [error-based](../06-sqli/error-based.md) |
+| `sqli_probe.py` | detect + suggest technique (all `sqli/` scripts: `--post`/`--data` forms, `--json` JSON/GraphQL bodies) | [detection](../06-sqli/detection.md) |
+| `union_dump.py` | column count, reflected col, query; `--dump-all` = every table/column/row |  [union-based](../06-sqli/union-based.md) |
+| `error_extract.py` | error-based: MySQL/MariaDB updatexml paging, Postgres/MSSQL cast errors | [error-based](../06-sqli/error-based.md) |
 | `blind_bool.py` | boolean blind (count/marker/text oracle) | [boolean-blind](../06-sqli/boolean-blind.md) |
 | `blind_time.py` | time blind (incl. INSERT context) | [time-blind](../06-sqli/time-blind.md) |
 | **xss/** | | |
 | `catch_server.py` | OOB/XSS/exfil HTTP listener + file server | [oob-listeners](../tools/oob-listeners.md) |
 | `xss_reflect.py` | reflection context & surviving chars | [reflected](../07-xss-client-side/reflected.md) |
 | **network/** `snmp_walk.py` | pure-Python SNMP walk/get | [snmp](../09-network/snmp.md) |
+| **network/** `redis_client.py` | pure-Python Redis client: AUTH, info, dump every key by type, all DBs | [redis](../09-network/redis.md) |
 | **pwn/** `ret2win.py` | pwntools ret2win template | [ret2win](../10-pwn/ret2win.md) |
 | **web/** | | |
 | `revshell.py` | reverse shell one-liners | [reverse-shells](../11-post-exploitation/reverse-shells.md) |
 | `wp_plugin_shell.py` | WordPress webshell plugin zip | [wordpress](../08-vuln-apps/wordpress.md) |
 | `wordpress_wp2shell.py` | WP 6.9.4 unauth RCE chain (course CVE) | [wordpress](../08-vuln-apps/wordpress.md) |
+| `graphql_enum.py` | GraphQL: find endpoint, introspection → readable schema, `Did you mean` field guessing, alias batching | [graphql](../05-injection/graphql.md) |
 | `shells/` | `shell.php`, `shell.phtml` (GIF89a), `revshell.php`, `.htaccess` trick | [file-upload](../05-injection/file-upload.md) |
 
 Run scripts with an explicit path (`python scripts/x/y.py`) from the repo root; wordlist paths in

@@ -15,6 +15,8 @@ correct solve) — so always extract it live, never reuse.
 | DB table not shown by the UI (`vault`, `secret`, `flags`, `users.notice`) | sqli | [06-sqli](../06-sqli/README.md) |
 | `/flag` endpoint that requires a cookie set by page JS (`grant()`) | xss | [07-xss](../07-xss-client-side/README.md) |
 | SNMP private OID tree (`1.3.6.1.4.1.*`) | network | [snmp](../09-network/snmp.md) |
+| Redis key (`provisioning:*`, other DB numbers, hash fields) | network | [redis](../09-network/redis.md) |
+| Midterm 2026: `/flag/flag` read via LFI (`mt9`) | exam | [midterm-2026](../challenges/midterm-2026/README.md) |
 | Printed by a `win()` function in the binary | pwn | [ret2win](../10-pwn/ret2win.md) |
 | Per-exercise in DVWA/bWAPP/Juice Shop/Mutillidae | web | [08-vuln-apps](../08-vuln-apps/README.md) |
 

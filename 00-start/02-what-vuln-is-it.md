@@ -49,6 +49,7 @@ cheapest first.
 | You see… | Most likely | Go to |
 |---|---|---|
 | Nothing obvious at all | Comment / robots / backup / `.git` | [02-info-leak](../02-info-leak/README.md) |
+| A backup/archive with `.env`, `.bash_history`, configs | Loot → creds/hosts for **another** service | [backup-files](../02-info-leak/backup-files.md), [09-network](../09-network/README.md) |
 | `Index of /…` | Directory listing | [directory-listing](../02-info-leak/directory-listing.md) |
 | Stack trace / 500 page with code | Verbose errors | [verbose-errors](../02-info-leak/verbose-errors.md) |
 | `/note/3`, `/api/users/12`, `?id=5` | IDOR | [idor](../04-access-control/idor.md) |
@@ -60,5 +61,6 @@ cheapest first.
 | Target | Go to |
 |---|---|
 | UDP 161 / "community" / "walk" | [snmp](../09-network/snmp.md) |
+| 6379 / `REDIS_PASSWORD` / `redis-cli` in a leak | [redis](../09-network/redis.md) |
 | `nc host port` + a binary | [10-pwn](../10-pwn/README.md) |
 | SSH/FTP/SMTP/other banner | [09-network](../09-network/README.md) |

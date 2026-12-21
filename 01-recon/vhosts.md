@@ -18,6 +18,16 @@ curl -s -H 'Host: marketing.auth6.chal.deti' $T/
 ```
 In the lab `*.chal.deti` is a wildcard DNS, so `http://marketing.auth6.chal.deti:8065/` just works.
 
+## A hostname leaked in a file (`curl http://admin.mt1.chal.deti/` in a `.bash_history`)
+The vhost may listen on the **same port as the chall**, not on 80:
+```bash
+curl -si http://admin.mt1.chal.deti:8074/                               # wildcard DNS: just works
+curl -si -H 'Host: admin.mt1.chal.deti' http://mt1.chal.deti:8074/       # if DNS doesn't resolve it
+curl -si http://admin.mt1.chal.deti/                                    # and port 80 as written
+```
+Compare with the baseline (`Host: nonexistent.mt1.chal.deti`): a different size/title = a real
+vhost. Then do the whole first-10-minutes routine on it (robots, listing, login with looted creds).
+
 ## Why it matters
 Cookies with `Domain=.parent.tld` are shared by **all** subdomains → a sibling site can **set** the
 victim app's session cookie → [session-fixation](../03-auth/session-fixation.md#cross-domain-cookie).

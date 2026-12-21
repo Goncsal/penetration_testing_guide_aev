@@ -8,3 +8,6 @@
 6. [Known software? Research the version/CVE](06-cve-research.md)
 7. [Writing it up (finding anatomy, CWE, fix)](07-writeup.md)
 8. [Theory cheat sheet (CVE/CVSS/assessment types)](08-theory.md)
+9. [Why it happens & how to fix it — every vuln on one page](09-why-and-fix.md)
+10. [**Is it vulnerable?** probe → what you see → verdict (every class + every course chall)](10-is-it-vulnerable.md)
+11. [Exam strategy (calibrated on the 2026 midterm)](11-exam-strategy.md)
