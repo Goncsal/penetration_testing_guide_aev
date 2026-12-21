@@ -49,6 +49,8 @@ export T=http://<chall>.chal.deti:<port>
 curl -si $T/ | head -30                                  # status, Server, X-Powered-By, Set-Cookie
 curl -s $T/ | grep -iE 'flag\{|<!--|href=|src=|action=|<form|<input'
 python scripts/recon/quick_probe.py $T                   # robots, .git, .env, backups, debug, listing
+ffuf -u $T/FUZZ -w wordlists/web/quickhits.txt -mc 200,301,302,401,403   # standard tool: same leak paths
+nikto -h $T                                                              # + known misconfigs
 ```
 Then click every link and submit every form once (Burp/F12 Network open).
 
@@ -73,7 +75,7 @@ Then click every link and submit every form once (Burp/F12 Network open).
 | Known product (WordPress, Joomla, phpMyAdmin, Tomcat, Jenkins, Grafana…) + version | [recon-leak §known app](recon-leak.md#8-known-product) |
 | Shop / loans / transfers / quantities / coupons / multi-step wizard | [auth-escalate §logic](auth-escalate.md#6-business-logic) |
 | **Nothing** to click, nothing to type into | [recon-leak](recon-leak.md) |
-| Can't tell which interpreter | `python scripts/injection/probe.py "$T/x" --data 'p=FUZZ'` on each input → it names the class |
+| Can't tell which interpreter | `python scripts/injection/probe.py "$T/x" --data 'p=FUZZ'` on each input → it names the class. By hand (Burp Repeater / curl), one at a time: `'` (SQL error) · `{{7*7}}` (49 = SSTI) · `;sleep 3` (slow = cmdi) · `../../../etc/passwd` (traversal) · `<b>zz` (bold = XSS) |
 
 ## 3. Every path ends the same way
 

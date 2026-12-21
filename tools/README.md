@@ -17,6 +17,7 @@ One short page per tool: install, the flags that matter, and recipes tuned for t
 | flask-unsign | Flask session cookies | [flask-unsign](flask-unsign.md) |
 | sqlmap | automated SQLi | [sqlmap](sqlmap.md) |
 | SSTImap | automated SSTI | [sstimap](sstimap.md) |
+| commix | automated OS command injection | [commix](commix.md) |
 | wpscan | WordPress | [wpscan](wpscan.md) |
 | snmpwalk / onesixtyone / snmp-check | SNMP | [snmp-tools](snmp-tools.md) |
 | nc / socat / rlwrap | listeners, raw TCP, shells | [netcat](netcat.md) |
@@ -25,5 +26,5 @@ One short page per tool: install, the flags that matter, and recipes tuned for t
 | CyberChef | decode/encode anything | [cyberchef](cyberchef.md) |
 | smbclient / enum4linux / ftp | other network services | [network-clients](network-clients.md) |
 
-Install most on Kali/Debian: `sudo apt install ffuf nmap hydra sqlmap wpscan nikto whatweb exploitdb snmp snmp-mibs-downloader onesixtyone snmpcheck hashcat john netcat-openbsd socat rlwrap gdb smbclient`
+Install most on Kali/Debian: `sudo apt install ffuf nmap hydra sqlmap commix wpscan nikto whatweb exploitdb snmp snmp-mibs-downloader onesixtyone snmpcheck hashcat john netcat-openbsd socat rlwrap gdb smbclient`
 and `pip install requests pwntools git-dumper flask-unsign`.

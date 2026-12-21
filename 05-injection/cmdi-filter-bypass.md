@@ -5,6 +5,16 @@ char alone and see if it's stripped, blocked (403/error) or passed.
 ```bash
 python scripts/injection/charfilter_probe.py "$T/label" --data 'sku=A1&text=FUZZ'
 ```
+Standard tools for the same probe:
+- **Burp Intruder**: send the request to Intruder, mark the field, payload list
+  `wordlists/fuzz/special-chars.txt` (keep "URL-encode these characters" on). Sort by status /
+  length: 403 = blocked, a different length = stripped or passed.
+- **ffuf** (v2.1+ for `-enc`):
+  `ffuf -u "$T/label" -d "sku=A1&text=aFUZZb" -H "Content-Type: application/x-www-form-urlencoded" -w wordlists/fuzz/special-chars.txt -enc FUZZ:urlencode -mc all`
+  then look at the page for one char to see if `a;b` came back as `ab` (stripped).
+- **commix** with tamper scripts tries the bypasses below by itself:
+  `commix -u "$T/label" --data "sku=A1&text=x" -p text --batch --tamper=space2ifs,singlequotes`
+  ([tools/commix.md](../tools/commix.md)).
 
 ## Separator blocked → use another
 | Blocked | Try |

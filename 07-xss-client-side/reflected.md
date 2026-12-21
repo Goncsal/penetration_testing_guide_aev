@@ -29,6 +29,16 @@ Real-world: send the link to the victim → [cookie-theft](cookie-theft.md).
 
 Script check (reflection + context finder): `python scripts/xss/xss_reflect.py "$T/?q=FUZZ"`
 
+Standard tools (find the context, the surviving chars and a working payload):
+```bash
+dalfox url "$T/?q=test"                                  # prints [V] verified payloads + PoC URL
+dalfox url "$T/search" -d "q=test" -C "session=..."      # POST body, with a cookie
+python3 XSStrike/xsstrike.py -u "$T/?q=test"             # context analysis + payload ranking
+```
+**Burp**: Repeater with the marker above to see the context, Intruder on `q` with a payload list
+to see which ones come back unescaped. A tool's `alert(1)` proof still needs to become the
+course payload (`grant()`) or a cookie stealer.
+
 Seen in: `xss1` (recipe search, `q` reflected raw in header and `value` attribute).
 
 ## Why it happens
