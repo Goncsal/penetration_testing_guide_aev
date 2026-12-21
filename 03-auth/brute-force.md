@@ -28,6 +28,8 @@ hydra -l vpnuser -P wordlists/passwords/top-1000.txt -s 8072 auth13.chal.deti \
 python scripts/auth/login_brute.py $T/login -u vpnuser -P wordlists/passwords/top-1000.txt \
       --user-field username --pass-field password --success-url $T/dashboard --success-text flag{
 ```
+Never built a POST ffuf command? Step by step (find the field names, what to filter, sanity check):
+[ffuf → Fuzzing a POST body](../tools/ffuf.md#fuzzing-a-post-body-login-forms-step-by-step).
 Full tool pages: [ffuf](../tools/ffuf.md), [hydra](../tools/hydra.md).
 
 ## Which wordlist?

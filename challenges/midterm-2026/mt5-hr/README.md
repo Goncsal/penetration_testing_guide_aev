@@ -57,6 +57,7 @@ grep -v '^#' challenges/midterm-2026/mt5-hr/wordlist.txt > pw.txt              #
 ```
 
 ### 2. Spray (POST no corpo — foi aqui que o colega falhou)
+Como montar o comando passo a passo: [ffuf → Fuzzing a POST body](../../../tools/ffuf.md#fuzzing-a-post-body-login-forms-step-by-step).
 ```bash
 # ver primeiro a resposta de um login errado (texto e tamanho) para saber o que filtrar
 curl -s -d 'username=admin&password=x' $T/login | grep -i -E 'invalid|incorrect|error'

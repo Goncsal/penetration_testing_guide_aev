@@ -51,7 +51,7 @@ Names → usernames: `python scripts/auth/username_gen.py "Priya Natarajan"`, or
 | CSRF token in the form | `--csrf-field csrf_token`; standard tool: Burp Intruder + a session-handling macro that fetches a fresh token per request (hydra/ffuf can't) |
 | lockout / captcha | not this way → §8 reset, [recon-leak](recon-leak.md) for creds |
 
-Notes: [brute-force](../03-auth/brute-force.md), [tools/hydra](../tools/hydra.md)
+Notes: [brute-force](../03-auth/brute-force.md), [tools/hydra](../tools/hydra.md), [ffuf POST body step by step](../tools/ffuf.md#fuzzing-a-post-body-login-forms-step-by-step)
 
 ## 6. A hash instead of a password (from a leak / dump)
 | Looks like | Do |
@@ -95,7 +95,7 @@ Password accepted, now "enter the 4-digit code". In this order:
 |---|---|---|
 | decode the session cookie **first** (`.eJ…` / `eyJ….….…`): `flask-unsign --decode --cookie '<v>'` | `pending_code`, `otp`, `code`, `mfa` in the payload | type it in → done (midterm [mt7](../challenges/midterm-2026/mt7-treasury/README.md)) |
 | response / page source / hidden field / JS after the password step | the code | same (CWE-200/312) |
-| 20 wrong codes | never locked, no new code forced | brute it: `seq -w 0000 9999 > c.txt; ffuf -u $T/verify -X POST -d 'code=FUZZ' -b 'sid=…' -w c.txt -fr 'nvalid'` (CWE-307) |
+| 20 wrong codes | never locked, no new code forced | brute it: `seq -w 0000 9999 > c.txt; ffuf -u $T/verify -X POST -H 'Content-Type: application/x-www-form-urlencoded' -d 'code=FUZZ' -b 'sid=…' -w c.txt -fr 'nvalid'` (CWE-307) |
 | open the page after the code step directly (`/dashboard`) with the half-logged-in cookie | the page | step not enforced → [forced-browsing](../04-access-control/forced-browsing.md) |
 | change the user id in the pending payload (`pending_uid`) | another account | only if the signature isn't checked or the key is weak (CWE-347) → [client-side-trust](../03-auth/client-side-trust.md#signed-framework-cookies) |
 
