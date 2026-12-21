@@ -21,6 +21,8 @@ Notes: [source-comments](../02-info-leak/source-comments.md), [js-secrets](../02
 ```bash
 curl -s $T/robots.txt; curl -s $T/sitemap.xml
 python scripts/recon/robots_follow.py $T          # opens every listed path
+# curl only: status of every Disallow/Allow path
+for p in $(curl -s $T/robots.txt | awk -F': ' '/^(Dis)?[Aa]llow/{print $2}'); do echo "$(curl -s -o /dev/null -w '%{http_code}' "$T$p") $p"; done
 ```
 | You see | Go |
 |---|---|
@@ -36,7 +38,7 @@ for d in static public uploads files backup backups export exports old tmp data 
 ```
 | You see | Go |
 |---|---|
-| `Index of /x/` | `python scripts/recon/dirlist_grab.py $T/x/ --save loot/` → read **every** file (leak3, auth12) |
+| `Index of /x/` | `python scripts/recon/dirlist_grab.py $T/x/ --save loot/`, or `wget -r -np -nH -R 'index.html*' -P loot/ $T/x/` → read **every** file (leak3, auth12) |
 | archive (`.tar.gz`, `.zip`) | `tar -xvzf` / `unzip` → `ls -la` (**dotfiles!** `.env`, `.bash_history`, `.git`) → [next.md](next.md#a-file-with-secrets--an-archive) (mt1) |
 | `.sql` / `.sql.bak` dump | grep passwords → base64? hash? → [credential-storage](../03-auth/credential-storage.md) (auth12) |
 | 403 on the dir | listing off but files exist → §5 fuzz inside it |
@@ -67,6 +69,7 @@ Notes: [backup-files](../02-info-leak/backup-files.md), [debug-endpoints](../02-
 ffuf -u $T/FUZZ -w wordlists/web/aev-paths.txt -mc all -fc 404 -ac
 ffuf -u $T/FUZZ -w wordlists/web/common.txt -e .bak,.old,.txt,.php,.zip,.sql -mc all -fc 404 -ac
 python scripts/recon/backup_hunt.py $T /app.py /config.py /index.php      # backups of files you know exist
+ffuf -u $T/app.pyFUZZ -w wordlists/web/backup-suffixes.txt -mc 200       # same with ffuf (.bak, ~, .swp…)
 ```
 | You see | Go |
 |---|---|
@@ -74,12 +77,13 @@ python scripts/recon/backup_hunt.py $T /app.py /config.py /index.php      # back
 | new path 401/403 | §6 |
 | 301 to a dir | §3 on it |
 | still nothing → provoke errors: `?id=abc`, `?id='`, missing params, huge value, `/x%00`, wrong method | traceback with code / paths / SQL → [verbose-errors](../02-info-leak/verbose-errors.md) (leak10); SQL text → [sqli](sqli.md) |
+| the error **names** a header, path or switch (`Use debug/env with X-DL-Debug`) | that is the next step: `curl -si -b <cookie> -H 'X-DL-Debug: 1' $T/debug/env` (try `1`/`true`/`on`, nearby paths) → [debug-endpoints](../02-info-leak/debug-endpoints.md) (midterm [mt2](../challenges/midterm-2026/mt2-intranet/README.md)) |
 | a Werkzeug debugger page | `/console` → PIN? → [debug-endpoints](../02-info-leak/debug-endpoints.md) |
 
 ## 6. A 403 / 401 page
 | Try | If it works |
 |---|---|
-| `python scripts/recon/bypass_403.py $T/admin` (path tricks `/admin/`, `/ADMIN`, `//admin`, `/admin..;/`, methods, headers) | → read the page |
+| `python scripts/recon/bypass_403.py $T/admin` (path tricks `/admin/`, `/ADMIN`, `//admin`, `/admin..;/`, methods, headers), or `ffuf -u $T/admin -X FUZZ -w wordlists/fuzz/http-methods.txt -mc all` + the curl loop in [forced-browsing](../04-access-control/forced-browsing.md) | → read the page |
 | `-H 'Referer: $T/<the page that links it>'`, `-H 'X-Forwarded-For: 127.0.0.1'` | [trusted-headers](../03-auth/trusted-headers.md) (auth2) |
 | 401 with `WWW-Authenticate: Basic` | [auth-login §1](auth-login.md#1-browser-popup-401-basic) |
 | nothing works | it needs a login/role → [auth-login](auth-login.md) / [auth-escalate](auth-escalate.md) |
@@ -104,7 +108,8 @@ Footer/`generator` meta/headers say WordPress, Joomla, Drupal, phpMyAdmin, Tomca
 ## 9. Yes/no endpoints
 An endpoint that answers only "found / not found" to a guess (`?prefix=`, `?check=`) →
 `?prefix=flag{` vs `?prefix=zzz` differ? → [oracles](../02-info-leak/oracles.md):
-`python scripts/leak/prefix_oracle.py "$T/oracle?prefix={}" --true-status 200` (leak7).
+`python scripts/leak/prefix_oracle.py "$T/oracle?prefix={}" --true-status 200` (leak7), or one char per
+round with `ffuf -u "$T/oracle?prefix=flag{FUZZ" -w cs.txt -mc 200` ([oracles → standard tools](../02-info-leak/oracles.md#exploit-with-standard-tools)).
 
 Still nothing after §1–9 → you missed an input: [crawling](../01-recon/crawling.md),
 [parameter-discovery](../01-recon/parameter-discovery.md) (`?debug=1`, `?verbose=true`, `?admin=1`).

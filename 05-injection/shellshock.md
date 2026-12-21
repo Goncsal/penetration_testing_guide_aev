@@ -5,6 +5,9 @@ servers copy **every HTTP header** into env vars (`HTTP_USER_AGENT`, …) before
 so any request header can carry the payload if bash runs anywhere in the request path.
 
 **Signs**: `/cgi-bin/` with `.sh`/`.cgi`/`.pl` scripts, old Apache, embedded devices, `Server:` very old.
+Also: a "legacy / never decommissioned" diagnostics script whose output changes on every request
+but takes **no parameter**, or a `Content-type:` line printed inside the body (a CGI run raw by
+a newer app, even behind `Server: gunicorn`) — midterm [mt6](../challenges/midterm-2026/mt6-legacy-diagnostics/README.md).
 
 ```bash
 ffuf -u $T/cgi-bin/FUZZ -w wordlists/web/cgi-scripts.txt -mc 200,500

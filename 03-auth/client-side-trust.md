@@ -24,6 +24,13 @@ Not editable without the key — but often **readable**:
 - Flask `session=eyJ...` (no dots-only): `flask-unsign --decode --cookie '<value>'`.
   Weak `SECRET_KEY`? `flask-unsign --unsign --cookie '<v>' --wordlist wordlists/secrets/flask-secret-keys.txt`
   then `flask-unsign --sign --cookie "{'role':'admin'}" --secret '<key>'`.
+- A leading `.` (`.eJy…`) = the Flask payload is **zlib-compressed**: base64url-decode, then
+  inflate (CyberChef "From Base64" URL-safe → "Zlib Inflate"); `flask-unsign --decode` does both.
+  Without the inflate step you only see binary garbage.
+- **Read it before you think about forging it**: apps put secrets in there. Midterm mt7 kept the
+  2FA code in the cookie (`{"pending_code":"8326",…}`), so the second factor was readable by the
+  user it was testing ([mt7](../challenges/midterm-2026/mt7-treasury/README.md)). Signed stops
+  tampering, not reading (CWE-312/922).
 - Express `s%3A<value>.<sig>` (cookie-signature), Rails `_session` (encrypted), Django signed cookies.
 - JWT → [jwt](jwt.md).
 

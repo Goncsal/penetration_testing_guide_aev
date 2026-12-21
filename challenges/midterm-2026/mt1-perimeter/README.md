@@ -16,7 +16,8 @@
 
 `/robots.txt` → `Disallow: /backup/` → listagem → `site-backup-2026-11.tar.gz` → `.env`
 (`REDIS_PASSWORD=d1nastia-r3dis`, `SNMP_RO_COMMUNITY=dinastia-ro`) + `.bash_history` (os comandos
-exatos do admin). Repetir esses comandos: Redis com `AUTH` e ler as chaves `provisioning:*`;
+exatos do admin). Repetir esses comandos: Redis com `AUTH` e ler as chaves `provisioning:*`
+(**`GET provisioning:flag`**, numa porta do `nmap`: 8075/8076 são candidatas);
 `snmpwalk` em `udp:dl-edge01:10161`; `admin.mt1.chal.deti`. A password é regenerada a cada arranque
 → **voltar a sacar o backup** se a instância reiniciar.
 
@@ -136,6 +137,27 @@ segredos num gestor de segredos.
 - `Timeout` no SNMP ≠ porta fechada (UDP): pode ser community, porta ou versão errada.
 - A password muda a cada arranque da instância → se o `AUTH` falhar depois de um reset, sacar o
   backup outra vez.
+
+## Segundo write-up (outro colega, também sem flag)
+
+Log cru: [evidence/logs/mt1-perimeter.md](../evidence/logs/mt1-perimeter.md). Acrescenta:
+
+- **IP e servidor**: `http://10.110.3.72:8074/`, `nginx/1.22.1`; `robots.txt` igual
+  (`/backup/`, `/status`, `Sitemap: http://mt1.chal.deti/sitemap.xml`).
+- Junto ao backup havia um **`redis instructions.txt`** que confirma o caminho: *"Redis speaks
+  plain text, so nc is enough … host and port are the ones you found with your scan"*, `AUTH
+  <password>` → `+OK`, `SCAN 0 MATCH <pattern>*` até o cursor voltar a `0`, e **`GET
+  provisioning:flag`** (a chave da flag), com o one-liner
+  `printf 'AUTH <password>\r\nSCAN 0\r\nQUIT\r\n' | nc -q1 <host> <port>`.
+- O Redis **não** está na 6379 do mt1: as instruções mandam usar a porta "do teu scan". O colega
+  lembra-se de ver **8075/8076** abertas (não ficou registado) → primeiro candidato:
+  ```bash
+  nmap -p 8070-8090 -sV 10.110.3.72
+  for p in 8075 8076; do printf 'PING\r\n' | nc -w3 10.110.3.72 $p; done        # -NOAUTH = é o Redis
+  printf 'AUTH d1nastia-r3dis\r\nGET provisioning:flag\r\nQUIT\r\n' | nc -q1 10.110.3.72 <porta>
+  ```
+- Ficou preso exatamente no mesmo sítio que o primeiro (sem host/porta → `nc` sem destino). Lição
+  repetida por dois alunos: **fazer o `nmap -p-` logo no início** quando o chall fala de serviços.
 
 ## Notas relacionadas
 

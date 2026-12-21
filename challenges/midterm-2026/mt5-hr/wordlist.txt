@@ -1,0 +1,68 @@
+# ============================================================
+# re-upload — dinastia.pt payroll/HR combo, orig. dump mid-2023
+# thread: "PT corporate combos w/ checker [HR/payroll]" (archived)
+# poster: s4lt3d_ghost | status: UNVERIFIED, mirror of a mirror
+# mod note: no e-mails in this cut, pass column only, rest was
+# truncated by the uploader before the forum went dark. gl.
+# ============================================================
+Dinastia2022!
+Spring2023
+Summer2024!
+Inverno2021
+Password1
+Password123
+Qwerty2020
+Admin2022
+Welcome1
+Welcome2023
+Dinastia01
+Dinastia2020
+DinastiaLog
+Logistica1
+Frota2021
+Rodas2022
+Motor2023
+Estrada2020
+Ponte2021
+Carga2022
+Porto2023
+Sul2020
+Norte2021
+Estrela22
+Compasso1
+Mar2022
+Vela2023
+Ancora2021
+Neve2020
+Outono2022
+Primavera23
+Janeiro2022
+Verano2021
+Sol2022
+Lua2023
+Ceu2020
+Chuva2021
+Vento2022
+Terra2023
+Fogo2020
+Gelo2021
+Areia2022
+Onda2023
+Cafe2020
+Bolo2021
+Festa2022
+Aniversario1
+Ferias2023
+Segunda1
+Sexta2022
+Domingo2021
+Trabalho2
+Escritorio3
+Computador1
+Teclado2022
+Ecr2023
+Rato2021
+Cadeira2020
+Janela2022
+Chave2023
+# ---- end of cut. checker script not included, reverse it yourself ----

@@ -9,7 +9,7 @@
 |---|---|
 | Tipo | inj / web |
 | Alvo | `http://mt4.chal.deti:8079` |
-| CWEs dados | CWE-179 (validação cedo demais), CWE-184 (lista de proibidos incompleta), CWE-1336 (SSTI) |
+| CWEs dados | CWE-179 (validação cedo demais), CWE-184 (lista de proibidos incompleta), CWE-1336 (SSTI); o segundo write-up regista também **CWE-78** |
 | Dificuldade | medium-hard (0 solves) |
 | Flag | não obtida pelo colega |
 
@@ -106,6 +106,21 @@ normalizar/descodificar (canonicalizar primeiro, validar depois).
 - `'\x5f'` também pode estar na blocklist (`\x`); nesse caso `request.form.x` ou `'%c'|format(95)`.
 - O board é partilhado: põe um marcador único na nota (`Z1234Q…Q1234Z`, o script faz isto) para a
   encontrar entre as dos outros.
+
+## Segundo write-up (outro colega, também sem flag)
+
+Log cru: [evidence/logs/mt4-opsmonitor.md](../evidence/logs/mt4-opsmonitor.md). Acrescenta:
+
+- Descrição do chall: *"server-health console: an overview of the monitored hosts across the
+  group's six sites, a **state check for each row**, and the night desk's **notice board**"*.
+- CWEs registados por ele: **CWE-78**, 179, 184, 1336. O 78 sugere que o fim da cadeia é correr
+  comandos: via SSTI (`os.popen`) **ou** pelo "state check" de cada linha (provavelmente um
+  `ping`/`curl` ao host) — testar esse campo também:
+  `127.0.0.1;sleep 5`, `127.0.0.1%0aid`, `$(id)` (ver [paths/cmdi](../../../paths/cmdi.md)).
+- Ele mandou `; sleep 5` e `; echo "here" ; ls -la` para o notice board: a nota apareceu **tal e
+  qual**, sem atraso → o notice board não é um sink de shell. Não experimentou `{{7*7}}` (que o
+  primeiro colega confirmou → 49). Lição: num campo que reflete texto, testar **template** antes de
+  shell.
 
 ## Notas relacionadas
 

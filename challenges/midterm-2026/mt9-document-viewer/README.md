@@ -59,6 +59,17 @@ base; a app não deve ter permissão de leitura em `/flag`.
 - Nenhum: é rápido. Lição do exame: **fazer primeiro os challs rápidos** (este levou 5 min e foi a
   única flag do colega).
 
+## Segundo write-up (outro colega, não testou)
+
+Log cru com a página inicial: [evidence/logs/mt9-document-viewer.md](../evidence/logs/mt9-document-viewer.md).
+Documentos listados (para o baseline do passo 1):
+`memos/2026-10-holiday-rota.txt`, `memos/2026-11-viewer-migration.txt` (ler: pode explicar a pasta
+base / o que mudou na migração), `policies/acceptable-use.txt`, `policies/records-retention.txt`,
+`policies/visitor-access.txt`, `reports/q1-logistics-summary.txt`, `reports/q2-logistics-summary.txt`,
+`reports/q3-fleet-maintenance.txt`, `reports/warehouse-utilisation.csv`.
+Reconheceu CWE-22/73 logo pelo `?file=` mas passou à frente sem testar — o chall de 5 minutos que
+deu a flag ao primeiro colega.
+
 ## Notas relacionadas
 
 - [lfi-path-traversal](../../../05-injection/lfi-path-traversal.md) (§0 confirmar)

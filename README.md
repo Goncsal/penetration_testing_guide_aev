@@ -48,7 +48,7 @@ ending with **Why it happens → Fix → Explain it (exam)** (all in one table: 
 | [wordlists](wordlists/README.md) | Curated lists (SecLists subsets + course-specific lists) |
 | [challenges](challenges/README.md) | The 57 known course challenges → which note solves them |
 | [challenges/writeups](challenges/writeups/README.md) | My own write-ups of the practice challs, by type → chall |
-| [challenges/midterm-2026](challenges/midterm-2026/README.md) | Midterm 2026 (Dinastia): difficulty calibration, playbooks mt1/mt3/mt4/mt9, practice replicas |
+| [challenges/midterm-2026](challenges/midterm-2026/README.md) | Midterm 2026 (Dinastia): difficulty calibration, playbooks mt1–mt9, raw evidence, lessons, practice replicas |
 | [00-start/11-exam-strategy](00-start/11-exam-strategy.md) | Exam strategy: triage, timebox, read CWEs as steps, don't stop at enumeration |
 
 ## Conventions

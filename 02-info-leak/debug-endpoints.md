@@ -22,6 +22,11 @@ ffuf -u $T/FUZZ -w wordlists/web/aev-paths.txt -mc all -fc 404
 Also try debug **parameters** on normal pages: `?debug=1`, `?debug=true`, `?test=1`, `?verbose=1`,
 `?_debug=1` and headers `X-Debug: 1` → [parameter-discovery](../01-recon/parameter-discovery.md).
 
+**Custom header named in an error**: a traceback or error page that says *"Use debug/env with
+X-DL-Debug"* is telling you both the route and the gate. Send it (with your session):
+`curl -si -b <cookie> -H 'X-DL-Debug: 1' $T/debug/env`, then `true`/`on`/`yes` and nearby paths
+(`/debug`, `/env`, `/_debug/env`). Midterm [mt2](../challenges/midterm-2026/mt2-intranet/README.md).
+
 Seen in: `leak2` (`/debug/env` dumps env with flag), `auth14` (`/diagnostics` lists stale session
 ids → [session-hijack](../03-auth/session-hijack.md)).
 

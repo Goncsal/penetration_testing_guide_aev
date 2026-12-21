@@ -1,0 +1,28 @@
+# ============================================================
+# re-upload — dinastia treasury combo dump, orig. leak ~2024
+# thread: "EU logistics/finance combos w/ checker [treasury]" (archived)
+# poster: s4lt3d_ghost | status: UNVERIFIED, mirror of a mirror
+# mod note: username:password this time, no separate user list —
+# whoever scraped this one didn't bother splitting the columns.
+# ============================================================
+jsilva:Tesouraria2022!
+lmorais:Pagamento123
+jsilva:Dinastia2021!
+lmorais:Qwerty2020
+cfreitas:Welcome2023
+dalmeida:Pagamento1
+rpaiva:Treasury2022
+mcruz:Admin2022
+jsilva:Settlement1
+lmorais:Fatura2021
+cfreitas:Boleto2022
+dalmeida:Cobranca2023
+rpaiva:Juros2022
+mcruz:Dinastia2020
+asantos:Recibo2020
+pmendes:Imposto2021
+tcarvalho:Juros2022
+nbatista:Divida2023
+jsilva:Password123
+lmorais:Welcome1
+# ---- end of cut. checker script not included, reverse it yourself ----

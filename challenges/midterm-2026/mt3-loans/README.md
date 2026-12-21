@@ -113,6 +113,21 @@ hashes lentos com salt (bcrypt/Argon2); utilizador da BD com privilégios mínim
 - `GROUP_CONCAT` corta a 1024 caracteres → paginar com `LIMIT n,1` (o script faz isto).
 - "Approvals · manager" vazia para o colega: talvez precise de outro papel (passo 5).
 
+## Segundo write-up (outro colega, também sem flag)
+
+Log cru: [evidence/logs/mt3-loans.md](../evidence/logs/mt3-loans.md), screenshot:
+[mt3-union-4-columns.png](../evidence/screenshots/mt3-union-4-columns.png). Acrescenta:
+
+- Mensagens: `aaaa` → "invalid user", `manager` → "bad password" (CWE-204, igual).
+- **`manager' -- #` entrou** (o espaço depois de `--` e o `#` cobrem os dois estilos de comentário
+  MySQL). Ou seja, neste aluno a password estava na query: tenta sempre o ramo a) antes de forjar.
+- Na pesquisa, `aa' UNION SELECT 1, 'AAA', 'BBB', 'CCC'  -- #` → uma linha `1 | AAA | BBB | CCC`:
+  **4 colunas**, a 1.ª é o `#`, as **2–4 aparecem** (Customer / Branch / Status).
+- `… FROM sqlite_master …` dá erro mesmo sem typos → **não é SQLite** (bate com MariaDB). Não
+  adivinhar o catálogo: `@@version` primeiro, depois `information_schema`.
+- O `vault` era um palpite dele (tabela do `sqli3` de treino), não um resultado. Os nomes reais vêm
+  do passo `information_schema.tables` (o primeiro colega viu `employees`, `notes`, `loans`).
+
 ## Notas relacionadas
 
 - [user-enumeration](../../../03-auth/user-enumeration.md) · [auth-bypass](../../../06-sqli/auth-bypass.md) ("Bad password." mesmo com SQLi)
