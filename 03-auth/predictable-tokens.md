@@ -31,3 +31,21 @@ the small space.
 Seen in: `auth9` (`sha1("admin:<unix_ts>")` minted by `/bot/refresh-oncall`, checked on
 `/ticket/admin` via `token` cookie), `auth11` (reset token `sha256("reset:"+user)[:20]` →
 [password-reset](password-reset.md)).
+
+## Why it happens
+Session/reset tokens are made from guessable inputs (username, a timestamp, a counter) with a hash,
+or with `random` instead of a cryptographic RNG. Hashing doesn't add secrecy: if you know the inputs
+you can compute the same hash. A timestamp only has a few possible values per minute.
+```python
+token = sha1(f"{user}:{int(time.time())}".encode()).hexdigest()   # user known + ~60 values/min
+sid = str(random.randint(0, 10**6))                               # Mersenne Twister, guessable
+```
+
+## Fix
+- `secrets.token_urlsafe(32)` / `os.urandom` (≥128 bits from a CSPRNG); never derive tokens from
+  user data or time.
+- Expire and rotate tokens; bind them server-side to the session.
+
+**Explain it (exam)**: "Use of insufficiently random values (CWE-330/331): the token is
+`sha1("admin:<unix time>")`; after triggering a login we brute-force the few seconds of possible
+timestamps and get the admin's token. Fix: CSPRNG tokens."

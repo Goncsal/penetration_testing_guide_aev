@@ -32,3 +32,22 @@ Not editable without the key — but often **readable**:
 - Multi-step flows: request step 3 directly, skipping step 2 (MFA, payment).
 
 Seen in: `auth4` (ExpenseFlow: `role=employee` → `role=manager` on `/manager`).
+
+## Why it happens
+The server stores an **authorization decision on the client** (cookie `role=employee`, hidden field
+`price=10`, a JS check) and later trusts whatever comes back. The client is fully controlled by the
+user: any cookie, field or header can be edited.
+```python
+resp.set_cookie("role", user.role)                   # at login
+if request.cookies.get("role") == "manager": …       # on /manager — the user can just send role=manager
+```
+
+## Fix
+- Keep identity/role **server-side** (session store, DB) keyed by a random session id; or sign the
+  data (signed cookie / JWT with a strong secret) and verify it on every request.
+- Recompute prices/permissions on the server; JS checks are UX only.
+
+**Explain it (exam)**: "Client-side enforcement of server-side security (CWE-602) / reliance on
+cookies without validation (CWE-565): the role is read from an unsigned cookie, so changing
+`role=employee` to `role=manager` grants access. Fix: store the role server-side and check it on each
+request."

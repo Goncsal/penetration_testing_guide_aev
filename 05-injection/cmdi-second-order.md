@@ -25,3 +25,26 @@ saved, rendered later), stored XXE (XML saved, parsed by a job), PHP guestbook `
 
 Seen in: `inj11` (LogWarden: `/config` checks "starts with /", `/ship` runs
 `sh -c "ls -la <logdir> && tail ..."`).
+
+## Why it happens
+Input is **validated for where it's stored** ("must be an absolute path") but later **used in a
+different context** (a shell command run by another feature) without escaping for that context.
+The dangerous step happens later, so it's often missed in review.
+```python
+if not cfg["logdir"].startswith("/"): abort(400)      # /config: "looks like a path" → stored
+os.system(f"tar czf /tmp/ship.tgz {cfg['logdir']}")  # /ship: logdir = "/tmp; cat /flag/flag"
+```
+
+## Fix
+```python
+subprocess.run(f"ping -c 1 {host}", shell=True)                 # vulnerable: a shell parses host
+subprocess.run(["ping", "-c", "1", "--", host], shell=False)    # fixed: host is one argument, no shell
+```
+- Validate the **shape** with an allowlist (`^[a-zA-Z0-9.-]{1,253}$` for a hostname, an IP parser).
+- Better: use a library instead of a program (Python `socket`, `tarfile`, `shutil`).
+- Run with least privilege (no access to `/flag`, read-only FS).
+- Validate/escape **at the point of use** for that context, not only at input time.
+
+**Explain it (exam)**: "Second-order OS command injection (CWE-78): the stored log directory passes the
+'starts with /' check, then the ship action interpolates it into a shell command. Fix: no shell at the
+point of use, strict path validation."

@@ -39,3 +39,22 @@ Cookie value before login == after login ⇒ no regeneration. Fix: new id on log
 reject unknown ids, never accept ids from URLs, narrow cookie `Domain`.
 
 Seen in: `auth5` (Alma Portal registrar bot), `auth6` (Brightleaf marketing vhost `/plant`).
+
+## Why it happens
+The server keeps the **same session id before and after login** and accepts ids it didn't create
+(from the URL, from a sibling subdomain cookie, from any value). The attacker plants a known id on
+the victim; when the victim logs in, that id becomes authenticated.
+```python
+@app.post("/login")
+def login():
+    if check(u, p): session["user"] = u        # same sid as before login — never regenerated
+```
+
+## Fix
+- **Regenerate the session id at login** (and at privilege change); destroy the old one.
+- Only accept ids the server issued; never from URLs; cookie with `Secure; HttpOnly; SameSite`,
+  scoped to the exact host (no `Domain=.example.com` shared with untrusted subdomains).
+
+**Explain it (exam)**: "Session fixation (CWE-384): the session id set before login is kept after
+authentication, so planting a known id (via the bot/sibling vhost) and waiting for the victim to log
+in gives us their session. Fix: regenerate the id on login."

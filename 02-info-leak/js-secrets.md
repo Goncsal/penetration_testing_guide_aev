@@ -22,3 +22,19 @@ Look for:
 
 Seen in: `leak5` (admin id in `/static/app.js`), `juiceshop` (score board route in bundle),
 `xss1–3` (`grant()` helper).
+
+## Why it happens
+Everything in front-end JavaScript is downloaded by every visitor. Developers put API keys, admin
+ids, hidden routes or "feature flags" in bundles thinking minification hides them.
+```js
+const ADMIN_ID = 7;                       // used to show an admin badge… and tells attackers the id
+fetch("/api/internal/export?key=sk_live_…")
+```
+
+## Fix
+- No secrets in client code; keep keys server-side and call through the backend.
+- Authorize every API route on the server (knowing the URL/id must not be enough).
+
+**Explain it (exam)**: "Sensitive information in client-side JavaScript (CWE-200/615): the bundle
+exposes the admin id / an internal route. Fix: keep secrets server-side and enforce authorization on
+the API."

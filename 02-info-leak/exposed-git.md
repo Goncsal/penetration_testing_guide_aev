@@ -49,3 +49,19 @@ curl -s $T/.git/objects/ab/cdef... | python -c "import zlib,sys;print(zlib.decom
 Also check `/.svn/entries`, `/.svn/wc.db`, `/.hg/`, `/.DS_Store` (lists filenames; `python -m ds_store`).
 
 Seen in: `leak4` (flag in the first commit message → `/.git/logs/HEAD`).
+
+## Why it happens
+The site was deployed with `git clone` (or by copying the project folder) into the web root, so
+the `.git/` folder is served. It contains the full history: old commits, deleted files, commit
+messages, sometimes credentials removed "later".
+```bash
+cd /var/www/html && git clone https://…/site.git .     # .git/ is now at http://site/.git/
+```
+
+## Fix
+- Deploy build artefacts, not the repository; or block `/.git` (`location ~ /\.git { deny all; }`).
+- A secret that was ever committed is leaked: rotate it (removing the commit isn't enough).
+
+**Explain it (exam)**: "Exposed version-control repository (CWE-527/538): `/.git/` is publicly
+readable; `/.git/logs/HEAD` reveals commit messages (and git-dumper restores the source). Fix: don't
+serve `.git`, deploy only built files."

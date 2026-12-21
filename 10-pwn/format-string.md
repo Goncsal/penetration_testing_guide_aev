@@ -20,3 +20,20 @@ from pwn import *
 io = remote('host', 1337)
 io.sendline(fmtstr_payload(6, {e.got['exit']: e.sym['win']}))
 ```
+
+## Why it happens
+User input is passed **as the format string**: `printf(buf)` instead of `printf("%s", buf)`. Then
+`%p`/`%x` read values from the stack (leaks: canary, addresses, flag), `%s` reads memory at an
+address, and `%n` **writes** to memory.
+```c
+fgets(buf, sizeof buf, stdin);
+printf(buf);              // vulnerable
+printf("%s", buf);        // fixed
+```
+
+## Fix
+- Always use a constant format string; compile with `-Wformat -Wformat-security -Werror`;
+  `FORTIFY_SOURCE` blocks `%n` in writable format strings.
+
+**Explain it (exam)**: "Use of externally-controlled format string (CWE-134): `printf(buf)` lets `%p`
+leak stack values (the flag / canary) and `%n` write memory. Fix: `printf("%s", buf)`."

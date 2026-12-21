@@ -44,3 +44,24 @@ Full tool: [tools/jwt_tool.md](../tools/jwt_tool.md).
 Seen in: `leak6` (flag in payload), `auth7` (`alg:none`, `{"partner":"admin"}` →
 `/partner/admin`), `auth8` (token in `token` cookie, 4-digit HS256 secret → `role: admin` →
 `/accounts/admin`).
+
+## Why it happens
+A JWT is **base64-encoded, not encrypted**: anyone can read the payload. Its security comes only
+from the signature, and apps break it by: putting secrets in the payload, accepting `alg: none`,
+using a weak/guessable HMAC secret, or letting the token choose the algorithm/key (`kid`, `jku`,
+RS256→HS256 confusion).
+```python
+jwt.decode(tok, options={"verify_signature": False})        # trusts any payload
+jwt.decode(tok, SECRET, algorithms=jwt.get_unverified_header(tok)["alg"])   # attacker picks alg (none)
+SECRET = "secret123"                                         # crackable with hashcat -m 16500
+```
+
+## Fix
+- Verify the signature with a **pinned** algorithm: `jwt.decode(tok, KEY, algorithms=["HS256"])`.
+- Long random secret (≥256 bits) or asymmetric keys; ignore `kid`/`jku` from the token or allowlist them.
+- No sensitive data in the payload; short expiry (`exp`), check `aud`/`iss`.
+
+**Explain it (exam)**: "Improper verification of cryptographic signature (CWE-347): the server
+accepts `alg: none`, so a forged unsigned token with `"partner":"admin"` is trusted (or: secret
+in the payload, CWE-200; weak HMAC secret cracked, CWE-521). Fix: pin the algorithm, strong secret,
+no secrets in claims."

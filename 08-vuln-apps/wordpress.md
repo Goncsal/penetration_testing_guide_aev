@@ -41,3 +41,18 @@ Vulnerable: 6.8.x < 6.8.6, 6.9.x < 6.9.5, 7.0.x < 7.0.2.
 ```bash
 python scripts/web/wordpress_wp2shell.py http://wordpress.chal.deti:8084 "cat /etc/lab_flag"
 ```
+
+## Why it happens
+WordPress sites get compromised through **plugins/themes and admin features**, rarely the core: an
+outdated plugin with a known CVE, weak admin passwords (xmlrpc brute force), user enumeration
+(`/?author=1`, `/wp-json/wp/v2/users`), and the fact that an admin can install plugins/edit theme PHP
+= code execution by design.
+
+## Fix
+- Update core/plugins/themes, remove unused ones; strong admin passwords + MFA + rate limiting;
+  disable xmlrpc and the users REST endpoint for anonymous users; `DISALLOW_FILE_EDIT` /
+  `DISALLOW_FILE_MODS` in `wp-config.php`.
+
+**Explain it (exam)**: "Known-vulnerable component (CWE-1395 / OWASP A06) or weak admin credentials,
+then admin → RCE by uploading a plugin with a web shell (by design once admin). Fix: patching, strong
+auth, disable file modifications."

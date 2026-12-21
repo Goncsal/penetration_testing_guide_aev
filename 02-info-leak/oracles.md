@@ -28,3 +28,22 @@ Options: `--true-status`, `--true-text`, `--false-text`, `--charset` (`flag` def
 | SQL boolean/time | [06-sqli/boolean-blind](../06-sqli/boolean-blind.md), [time-blind](../06-sqli/time-blind.md) |
 
 Seen in: `leak7` (`/oracle?prefix=` → 200 when the flag starts with the prefix; charset `[a-z0-9{}_]`).
+
+## Why it happens
+The app compares your input against a secret and **tells you the result** (yes/no, 200/403, a
+different message or timing). One bit per request is enough: with a prefix check you guess the
+secret one character at a time (N × charset requests instead of charset^N).
+```python
+@app.get("/oracle")
+def oracle():
+    return ("yes", 200) if FLAG.startswith(request.args.get("prefix", "")) else ("forbidden", 403)
+```
+
+## Fix
+- Don't expose comparisons against secrets; if you must verify, compare the **whole** value with
+  `hmac.compare_digest` (constant time) and return a generic answer.
+- Rate limit / lock out repeated attempts.
+
+**Explain it (exam)**: "Observable discrepancy / information exposure (CWE-203/200): the endpoint
+reveals whether the flag starts with the given prefix, so it can be brute-forced character by
+character. Fix: no partial comparisons, constant-time full comparison, rate limiting."

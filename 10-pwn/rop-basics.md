@@ -25,3 +25,17 @@ of the buffer (NOP sled `\x90`). `context.arch='amd64'`.
 Leak a code pointer (format string, partial overwrite) → base = leak − offset.
 
 Template: `scripts/pwn/ret2win.py` (extend the `payload` line). Tool guide: [pwntools-gdb](../tools/pwntools-gdb.md).
+
+## Why it happens
+Same root cause as [ret2win](ret2win.md): a stack overflow gives control of the return address.
+With NX (no executable stack) you can't run injected shellcode, so you **chain existing code
+snippets** ("gadgets" ending in `ret`) to set registers and call `system("/bin/sh")` in libc. ASLR/PIE
+only slow this down if something leaks an address.
+
+## Fix
+- Remove the overflow (bounded copies). Defence in depth: canaries, full ASLR + PIE, RELRO, CET/shadow
+  stacks, seccomp.
+
+**Explain it (exam)**: "Stack buffer overflow (CWE-121) exploited with ROP: overwrite the return address
+with a chain `pop rdi; ret` → `"/bin/sh"` → `system` (ret2libc after leaking `puts@got`). Fix: bounded
+copies; canaries/PIE/RELRO."

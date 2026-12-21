@@ -28,3 +28,20 @@ curl -s -c j -b j -d 'username=postmaster&password=pwned123' $T/login; curl -s -
 | No rate-limit on 4–6 digit codes | brute force 0000–999999 |
 
 Seen in: `auth11` (InboxNow: reset token `sha256("reset:"+user)[:20]`, footer names `postmaster`).
+
+## Why it happens
+The reset token is **derived from data the attacker knows** (`sha256("reset:"+user)`, `md5(email)`,
+a timestamp) instead of being random, and/or it never expires, can be reused, or isn't bound to the
+account. Anyone who knows the recipe can mint a valid token for any user.
+```python
+token = sha256(f"reset:{username}".encode()).hexdigest()[:20]   # same token every time, for anyone
+```
+
+## Fix
+- Token from a CSPRNG (`secrets.token_urlsafe(32)`), stored **hashed** server-side, bound to one
+  account, single-use, short expiry (15–60 min), invalidated after use or password change.
+- Same message whether the account exists or not; rate limit reset requests.
+
+**Explain it (exam)**: "Weak password recovery mechanism (CWE-640) with predictable tokens (CWE-330):
+the reset token is `sha256("reset:"+username)[:20]`, so a valid token for `postmaster` can be computed
+offline. Fix: random single-use expiring tokens."

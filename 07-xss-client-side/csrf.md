@@ -30,3 +30,22 @@ Synchronizer tokens (random per form), cookie-to-header token, `SameSite=Lax/Str
 cookie; verify `Origin`/`Referer` as extra layer.
 
 Seen in: DVWA "CSRF", bWAPP, Mutillidae CSRF labs.
+
+## Why it happens
+The browser **automatically attaches cookies** to requests to a site, even when the request is
+started by another site (a form or image on the attacker's page). If a state-changing action
+relies only on the cookie, the attacker can make a logged-in victim perform it.
+```python
+@app.post("/change-email")
+@login_required
+def change_email(): current_user.email = request.form["email"]    # no CSRF token, no Origin check
+```
+
+## Fix
+- Anti-CSRF tokens (per session/request, checked server-side) — e.g. Flask-WTF `CSRFProtect`.
+- `SameSite=Lax/Strict` cookies; check `Origin`/`Referer`; never change state with GET.
+- Re-authenticate for sensitive actions (password/email change).
+
+**Explain it (exam)**: "Cross-site request forgery (CWE-352): the password-change request has no
+unpredictable token, so a page we host auto-submits it with the victim's cookies. Fix: CSRF tokens,
+SameSite cookies, Origin checks."

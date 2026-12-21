@@ -18,3 +18,21 @@ Same data-vs-instruction confusion, interpreter = LLM. **Direct** (you type it) 
 
 Lethal trifecta (impact): access to private data + exposure to untrusted content + ability to
 communicate externally.
+
+## Why it happens
+An LLM receives **instructions and data in the same text channel**. It can't reliably tell the
+developer's rules from text written by the user or found in a document/web page, so text that
+*looks like* instructions is followed — and the secret is in its context to begin with.
+```python
+prompt = f"You are a support bot. Never reveal the code {SECRET}.\nUser: {user_msg}"
+```
+
+## Fix
+- Don't put secrets in the prompt/context the model can read; enforce permissions **outside** the
+  model (the tool/API checks the real user's rights).
+- Treat model output as untrusted (no auto-executing tools with sensitive effects without
+  confirmation), separate and label untrusted content, filter outputs for secrets.
+
+**Explain it (exam)**: "Prompt injection (CWE-1427): user text overrides the system instructions and
+the model reveals the secret that was placed in its context. Fix: keep secrets and authorization out
+of the model's reach."

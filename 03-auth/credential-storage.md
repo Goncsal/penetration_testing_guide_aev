@@ -29,3 +29,20 @@ Then log in as that user (often `admin`) and read the privileged page.
 
 Seen in: `auth12` (`/robots.txt` → `/export/` listing → `cornerstone_staging.sql.bak` →
 `password_encrypted` = base64 → admin login → `/dashboard`).
+
+## Why it happens
+Passwords are stored in a reversible or fast form (plain text, base64, MD5/SHA-1 without salt) and
+the storage leaks (backup, SQLi, `.git`). Encoding is not encryption; fast unsalted hashes crack
+in seconds with wordlists/rainbow tables.
+```python
+users.insert(name=u, password=base64.b64encode(p))   # "hidden", but b64decode() reverses it
+users.insert(name=u, password=md5(p).hexdigest())     # crackstation / hashcat in seconds
+```
+
+## Fix
+- Slow, salted password hashing: **Argon2id**, bcrypt or scrypt (`argon2.PasswordHasher().hash(p)`).
+- Keep dumps/backups out of reach ([backup-files](../02-info-leak/backup-files.md)); least privilege.
+
+**Explain it (exam)**: "Insufficiently protected credentials (CWE-522/CWE-256/CWE-916): the leaked SQL
+backup stores passwords as base64/unsalted MD5, which are reversed/cracked immediately. Fix: Argon2id
+or bcrypt with per-user salt."

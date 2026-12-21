@@ -39,3 +39,22 @@ CMS admin = upload by design: WordPress plugin/theme upload or theme editor →
 [wordpress](../08-vuln-apps/wordpress.md#3-admin--code-execution).
 
 Seen in: DVWA/bWAPP "Unrestricted File Upload", `wordpress` (plugin zip upload after admin).
+
+## Why it happens
+Uploaded files are stored **inside the web root** with a name/extension the user controls, and the
+server executes some extensions (`.php`, `.phtml`, `.jsp`). Checks are done on things the client
+controls (`Content-Type`, the extension denylist, "magic bytes" only).
+```php
+move_uploaded_file($_FILES['f']['tmp_name'], "uploads/" . $_FILES['f']['name']);   // shell.php → runs
+if ($_FILES['f']['type'] != "image/png") die();                                      // client-set header
+```
+
+## Fix
+- Store outside the web root (or in object storage), generate a random name, serve via a handler
+  with `Content-Disposition: attachment` and a fixed safe `Content-Type`.
+- Allowlist extensions **and** verify content (re-encode images); disable script execution in the
+  upload folder; size limits.
+
+**Explain it (exam)**: "Unrestricted upload of file with dangerous type (CWE-434): the upload keeps the
+`.php` extension inside the web root, so requesting the file executes our web shell. Fix: random names
+outside the web root, extension allowlist, no execution in uploads."

@@ -17,6 +17,7 @@ course.
 | `backup-files.txt` *custom* | | whole-site/db backups, `*.bak` configs |
 | `burp-parameter-names.txt` | ~6k | hidden GET/POST params |
 | `api-endpoints.txt` | | `/api/FUZZ` |
+| `graphql-fields.txt` *custom* | ~80 | GraphQL field names when introspection is off (`graphql_enum.py --suggest`) |
 | `wordpress.txt` | | WordPress paths |
 | `cgi-scripts.txt` *custom* | | `/cgi-bin/FUZZ` (Shellshock) |
 | `subdomains-top5000.txt` | 5k | vhost fuzzing |

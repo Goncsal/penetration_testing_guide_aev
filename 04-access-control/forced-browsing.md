@@ -26,3 +26,23 @@ curl -s -X POST -H 'X-HTTP-Method-Override: GET' $T/admin
 Multi-step flows (checkout, MFA, wizard): call the final step directly.
 
 Script: `python scripts/recon/bypass_403.py $T/admin`
+
+## Why it happens
+The app **hides links** instead of checking permissions: the admin page exists and works for anyone
+who types its URL. 403 bypasses happen when the proxy/WAF checks the path differently from the app
+(`/admin` blocked, `/admin/` or `/%2fadmin` or `/ADMIN` not).
+```python
+@app.get("/admin")
+def admin(): return render("admin.html")     # no @login_required / role check — only the menu link is hidden
+```
+```nginx
+location = /admin { deny all; }            # exact match → /admin/ and /Admin slip through to the app
+```
+
+## Fix
+- Authorization check **in the app on every route** (deny by default, decorator/middleware).
+- Do access control in one layer that sees the normalized path; don't rely on proxy path rules.
+
+**Explain it (exam)**: "Forced browsing / missing authorization (CWE-425/CWE-862): `/admin` is only
+unlinked, not protected (or the proxy's path rule is bypassed with `/admin/`). Fix: server-side
+authorization on every endpoint, deny by default."

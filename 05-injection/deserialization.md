@@ -42,3 +42,20 @@ framework gadget chains (Laravel, Monolog, Guzzle…).
 `node-serialize`: `{"rce":"_$$ND_FUNC$$_function(){require('child_process').execSync('id')}()"}`
 
 Seen in: `inj12` (SessionVault: `pickle.loads` on POST `/restore` `blob`; preview reads file-like objects).
+
+## Why it happens
+The app **deserializes data the client sends** with a format that can rebuild arbitrary objects:
+Python `pickle`, PHP `unserialize`, Java `ObjectInputStream`, YAML `load`. Building those objects
+can call functions (`__reduce__`, magic methods, gadget chains), so the data runs code.
+```python
+state = pickle.loads(base64.b64decode(request.form["blob"]))   # __reduce__ → os.system(...)
+```
+
+## Fix
+- Use data-only formats (JSON) for anything from the client; `yaml.safe_load`.
+- If you must keep server state in the client, **sign** it (HMAC) and verify before parsing — or keep
+  it server-side and send an id.
+
+**Explain it (exam)**: "Deserialization of untrusted data (CWE-502): `/restore` passes the uploaded blob
+to `pickle.loads`, and a crafted object's `__reduce__` executes a command. Fix: JSON instead of pickle /
+signed data."

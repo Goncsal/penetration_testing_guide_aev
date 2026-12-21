@@ -21,6 +21,7 @@ Identify the interpreter → speak its syntax.
 | Web server executing uploads | upload forms | [file-upload](file-upload.md) |
 | bash env parsing (CVE-2014-6271) | CGI scripts | [shellshock](shellshock.md) |
 | LLM prompt (CWE-1427) | chatbot/agent | [prompt-injection](prompt-injection.md) |
+| GraphQL API (`/graphql`) | `{"query":…}` bodies, GraphiQL page | [graphql](graphql.md) (schema → hidden fields, IDOR, SQLi in args) |
 | SQL | → [06-sqli](../06-sqli/README.md) |
 | HTML/JS in browser | → [07-xss](../07-xss-client-side/README.md) |
 

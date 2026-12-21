@@ -24,3 +24,19 @@ Also try debug **parameters** on normal pages: `?debug=1`, `?debug=true`, `?test
 
 Seen in: `leak2` (`/debug/env` dumps env with flag), `auth14` (`/diagnostics` lists stale session
 ids → [session-hijack](../03-auth/session-hijack.md)).
+
+## Why it happens
+Developers add routes to inspect the app (`/debug/env`, `/diagnostics`, Werkzeug debugger,
+`/actuator`) and they ship to production because nothing removes them or protects them.
+```python
+@app.get("/debug/env")                 # handy in dev, no auth, still there in prod
+def env(): return dict(os.environ)     # FLAG / SECRET_KEY / DB_PASSWORD are env vars
+```
+
+## Fix
+- Don't register debug routes in production builds (`if app.debug:`), `debug=False`.
+- If needed in prod: authentication + allowlisted IPs; never dump env vars or sessions.
+
+**Explain it (exam)**: "Active debug code left in production (CWE-489): the unauthenticated
+`/debug/env` route dumps the environment, including the secret. Fix: remove/disable debug routes in
+production."

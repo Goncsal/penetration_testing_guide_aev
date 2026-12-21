@@ -12,6 +12,7 @@
         --query "SELECT secret FROM vault LIMIT 1" --dbms mysql --delay 0.6
 """
 import argparse
+import json
 import statistics
 import sys
 import time
@@ -30,7 +31,8 @@ FN = {
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("url")
-    ap.add_argument("--post")
+    ap.add_argument("--post", help="form body with {} (POST to url)")
+    ap.add_argument("--json", help="JSON body with {} inside a string (POST, e.g. GraphQL variables)")
     ap.add_argument("--template", required=True)
     ap.add_argument("--query", required=True)
     ap.add_argument("--dbms", default="mysql", choices=list(FN))
@@ -43,9 +45,13 @@ def main():
         s.headers["Cookie"] = a.cookie
 
     def elapsed(cond):
-        inj = quote(a.template.replace("{cond}", cond), safe="")
+        payload = a.template.replace("{cond}", cond)
+        inj = quote(payload, safe="")
         t0 = time.perf_counter()
-        if a.post:
+        if a.json:
+            s.post(a.url, data=a.json.replace("{}", json.dumps(payload)[1:-1]), timeout=60,
+                   headers={"Content-Type": "application/json"})
+        elif a.post:
             s.post(a.url, data=a.post.replace("{}", inj), timeout=60,
                    headers={"Content-Type": "application/x-www-form-urlencoded"})
         else:

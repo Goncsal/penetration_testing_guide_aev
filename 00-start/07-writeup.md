@@ -17,6 +17,10 @@ Remediation: store role in the server-side session; never branch on client value
 Status / retest: open
 ```
 
+Root cause + fix for every vuln class, with vulnerable vs fixed code: [09-why-and-fix](09-why-and-fix.md)
+(every technique note ends with `## Why it happens`, `## Fix` and an **Explain it (exam)** sentence).
+Found it with sqlmap? Translate its output: [tools/sqlmap.md step 6](../tools/sqlmap.md#step-6--explain-what-sqlmap-did-write-up--exam).
+
 ## Common "precise names" graders look for
 
 | Instead of… | Say |

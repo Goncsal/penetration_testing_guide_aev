@@ -51,3 +51,27 @@ If output isn't shown → [cmdi-blind-oob](cmdi-blind-oob.md). Filter in the way
 
 Seen in: `inj1` (ping `;`), `inj5` (tar dir `;`), `inj7` (`$()` in log), `inj13` (exec `args`/function
 body, word `flag` filtered → octal printf), DVWA "Command Injection", bWAPP "OS Command Injection".
+
+## Why it happens
+The app builds a **shell command string** with user input and runs it through a shell
+(`system`, `popen`, `shell=True`, `exec("sh -c …")`). The shell treats `;`, `|`, `&&`, `$( )`,
+backticks and newlines as "end this command, run another", so data becomes commands.
+```python
+os.system("ping -c 1 " + request.form["host"])          # host = "127.0.0.1;cat /flag/flag"
+```
+```php
+echo shell_exec("tar czf /tmp/b.tgz " . $_POST['dir']);
+```
+
+## Fix
+```python
+subprocess.run(f"ping -c 1 {host}", shell=True)                 # vulnerable: a shell parses host
+subprocess.run(["ping", "-c", "1", "--", host], shell=False)    # fixed: host is one argument, no shell
+```
+- Validate the **shape** with an allowlist (`^[a-zA-Z0-9.-]{1,253}$` for a hostname, an IP parser).
+- Better: use a library instead of a program (Python `socket`, `tarfile`, `shutil`).
+- Run with least privilege (no access to `/flag`, read-only FS).
+
+**Explain it (exam)**: "OS command injection (CWE-78): the host field is interpolated into a shell
+command (`sh -c "ping -c 1 <host>"`), so `;` ends ping and runs our command. Fix: no shell (argument
+array), strict allowlist validation of the hostname."

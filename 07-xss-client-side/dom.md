@@ -25,3 +25,20 @@ $T/#<img src=x onerror=grant()>          (hash is never sent to the server)
 Open in a browser; DevTools → Sources → set a breakpoint on the sink to see your value arrive.
 
 Seen in: `xss3` (team card builder: `?card=` copied into `#card.innerHTML`).
+
+## Why it happens
+Client-side JavaScript takes data from an attacker-controllable **source** (`location.search`,
+`location.hash`, `postMessage`, `localStorage`) and writes it into a dangerous **sink**
+(`innerHTML`, `document.write`, `eval`, `setTimeout(string)`, `href=javascript:`). The server may
+never see the payload.
+```js
+const card = new URLSearchParams(location.search).get("card");
+document.getElementById("card").innerHTML = card;        // ?card=<img src=x onerror=alert(1)>
+```
+
+## Fix
+- Use safe sinks: `textContent`, `setAttribute` with validated values, `createElement`.
+- If HTML is needed: `DOMPurify.sanitize(card)`; Trusted Types + CSP.
+
+**Explain it (exam)**: "DOM-based XSS (CWE-79): `?card=` is read by the page's JS and assigned to
+`innerHTML`, so an `<img onerror>` payload executes. Fix: `textContent`/sanitization, Trusted Types."

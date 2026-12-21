@@ -29,3 +29,19 @@ Pass `--` before user operands, use argument arrays, allowlist values.
 
 Seen in: `inj5` (NightPack: `tar czf /tmp/backup.tgz <dir>` — here plain `;` works, but tar options
 also would), deck: CVE-2020-9478 (Rubrik unquoted `$destDir`).
+
+## Why it happens
+Even without a shell, if user input is passed as an argument and **starts with `-`**, the program
+reads it as an **option**. Many tools have options that run commands or write files
+(`tar --checkpoint-action=exec=`, `find -exec`, `curl -o`, `git -c core.sshCommand=`, `zip -TT`).
+```python
+subprocess.run(["tar", "czf", "/tmp/b.tgz", user_dir])   # user_dir = "--checkpoint-action=exec=sh x.sh"
+```
+
+## Fix
+- Put `--` before user values (`["tar", "czf", out, "--", user_dir]`) so they can't be options.
+- Validate the value (no leading `-`, must be an existing allowed path); prefer libraries (`tarfile`).
+
+**Explain it (exam)**: "Argument injection (CWE-88): the directory name is passed to tar, and a value
+starting with `--` is parsed as an option that executes a command. Fix: `--` end-of-options marker and
+input validation."

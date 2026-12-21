@@ -24,3 +24,20 @@ curl -si $T/api/me -H 'Origin: http://target.evil.com' | grep -i 'access-control
 ```
 Also from the deck: long `Access-Control-Max-Age` caches stale policies; trust between sites means
 compromising one exposes the other.
+
+## Why it happens
+The API sets CORS headers that let **other origins read responses with the user's cookies**:
+reflecting any `Origin` (or `null`, or matching with a sloppy regex like `endswith("target.com")`)
+together with `Access-Control-Allow-Credentials: true`.
+```python
+resp.headers["Access-Control-Allow-Origin"] = request.headers.get("Origin")   # reflects evil.com
+resp.headers["Access-Control-Allow-Credentials"] = "true"
+```
+
+## Fix
+- Exact allowlist of trusted origins (full scheme+host+port match); never reflect arbitrary or
+  `null` origins with credentials; no CORS at all if not needed.
+
+**Explain it (exam)**: "CORS misconfiguration (CWE-942): the API reflects any Origin with
+`Allow-Credentials: true`, so a malicious page can read the victim's `/api/me` response. Fix: strict
+origin allowlist."

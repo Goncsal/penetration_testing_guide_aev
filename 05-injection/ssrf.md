@@ -33,3 +33,20 @@ Use it to hit internal endpoints that *act* (admin actions via GET).
 
 Seen in: `inj9` (PicLink: PHP `file_get_contents($url)` returns `file:///flag/flag` as "image"),
 `sqli7` (app fetches every URL the SQL returns → [out-of-band](../06-sqli/out-of-band.md)).
+
+## Why it happens
+The server **fetches a URL the user supplies** (image preview, webhook, import) without restricting
+scheme or destination. The request comes from inside the network, so it can reach `localhost`,
+internal services, cloud metadata (`169.254.169.254`) or read local files with `file://`.
+```php
+$img = file_get_contents($_POST['url']);        // url = "file:///flag/flag" or "http://127.0.0.1:8080/admin"
+```
+
+## Fix
+- Allowlist schemes (`https` only) **and** hosts; resolve the hostname and block private/loopback/
+  link-local IPs (check after DNS resolution and on every redirect).
+- Fetch from an isolated service with no access to internal networks; don't return raw responses.
+
+**Explain it (exam)**: "Server-side request forgery (CWE-918): the image URL is fetched by the server
+with `file_get_contents`, which also accepts `file://`, so `file:///flag/flag` returns the flag as the
+'image'. Fix: scheme/host allowlist and block internal destinations."

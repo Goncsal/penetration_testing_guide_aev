@@ -29,3 +29,16 @@ Browser: DevTools → Application → Cookies → replace value → reload.
 
 `HttpOnly` cookies can't be read by JS → act *through* the victim's browser (fetch admin pages,
 submit forms) — see [csrf](csrf.md).
+
+## Why it happens
+XSS runs attacker JavaScript **in the victim's origin**, so it can read everything that origin's JS
+can: `document.cookie` (if the session cookie lacks `HttpOnly`), page contents, CSRF tokens — and
+send it anywhere with `fetch`/`new Image().src`.
+
+## Fix
+- Fix the XSS (output encoding). Limit the impact: `HttpOnly` session cookies (JS can't read them),
+  `SameSite`, CSP with a strict `connect-src`/`img-src` to block exfiltration.
+
+**Explain it (exam)**: "Session hijacking via XSS (CWE-79 + CWE-1004): the session cookie has no
+`HttpOnly` flag, so the injected script reads `document.cookie` and sends it to our listener. Fix: fix
+the XSS, HttpOnly cookies, CSP."

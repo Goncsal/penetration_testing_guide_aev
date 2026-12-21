@@ -30,3 +30,20 @@ Real-world: send the link to the victim → [cookie-theft](cookie-theft.md).
 Script check (reflection + context finder): `python scripts/xss/xss_reflect.py "$T/?q=FUZZ"`
 
 Seen in: `xss1` (recipe search, `q` reflected raw in header and `value` attribute).
+
+## Why it happens
+A request parameter is written into the HTML response **without encoding for its context**, so the
+browser parses it as markup/script. Each context needs different encoding (HTML text, attribute,
+JS string, URL), and a filter that strips `<script>` misses event handlers (`onerror=`).
+```python
+return f"<h2>Results for {q}</h2><input value=\"{q}\">"      # q = "<svg onload=alert(1)>"
+```
+
+## Fix
+- Use the template engine's **auto-escaping** (Jinja2 `{{ q }}`), context-aware encoding for
+  attributes/JS/URLs; never `|safe`/`innerHTML` with user data.
+- Content-Security-Policy without `unsafe-inline`; `HttpOnly` cookies to limit the damage.
+
+**Explain it (exam)**: "Reflected XSS (CWE-79): the search term is echoed unencoded into the heading and
+the `value` attribute, so `"><svg onload=…>` runs script in the victim's browser. Fix: context-aware
+output encoding (auto-escaping) + CSP."

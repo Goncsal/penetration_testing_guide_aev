@@ -30,3 +30,21 @@ Script: `python scripts/auth/session_swap.py $T --source /diagnostics --regex '[
 
 Seen in: `auth14` (FernBank: `/diagnostics` logs the manager probe's sid; logout doesn't
 invalidate it).
+
+## Why it happens
+A session id is a bearer credential: whoever has it *is* the user. They leak through logs/debug
+pages, URLs, XSS (cookie without `HttpOnly`) or HTTP; and sessions that never expire or survive
+logout stay usable forever.
+```python
+log.info(f"probe ok sid={request.cookies['sid']}")   # printed on /diagnostics
+@app.get("/logout")
+def logout(): return redirect("/")                    # cookie removed client-side, sid still valid server-side
+```
+
+## Fix
+- Never log or display session ids; `HttpOnly; Secure; SameSite` cookies; TLS only.
+- Server-side invalidation on logout, idle + absolute timeouts, rotate ids on login.
+
+**Explain it (exam)**: "Session hijacking via exposed session ids (CWE-200) + insufficient session
+expiration (CWE-613): the diagnostics page prints the manager's sid and logout doesn't invalidate it,
+so replaying the cookie logs us in as manager. Fix: don't expose ids, invalidate on logout, timeouts."

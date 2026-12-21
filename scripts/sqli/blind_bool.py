@@ -17,6 +17,7 @@ You provide:
 """
 import argparse
 import html
+import json
 import re
 import sys
 from urllib.parse import quote
@@ -35,6 +36,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("url")
     ap.add_argument("--post", help="form body with {} (POST to url)")
+    ap.add_argument("--json", help="JSON body with {} inside a string (POST, e.g. GraphQL variables)")
     ap.add_argument("--template", required=True)
     ap.add_argument("--query", required=True)
     ap.add_argument("--dbms", default="sqlite", choices=list(FN))
@@ -51,8 +53,12 @@ def main():
     true_rx = re.compile(a.true_regex) if a.true_regex else None
 
     def oracle(cond):
-        inj = quote(a.template.replace("{cond}", cond), safe="")
-        if a.post:
+        payload = a.template.replace("{cond}", cond)
+        inj = quote(payload, safe="")
+        if a.json:
+            r = s.post(a.url, data=a.json.replace("{}", json.dumps(payload)[1:-1]), timeout=20,
+                       headers={"Content-Type": "application/json"})
+        elif a.post:
             r = s.post(a.url, data=a.post.replace("{}", inj), timeout=20,
                        headers={"Content-Type": "application/x-www-form-urlencoded"})
         else:

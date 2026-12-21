@@ -27,3 +27,19 @@ List the stock tools first (UI dropdown, `/tools`, JS) and shadow one of them.
 - Privesc: SUID binary calling `system("ls")` → `PATH=/tmp:$PATH` → [privesc](../11-post-exploitation/privesc-basics.md)
 
 Seen in: `inj10` (ToolDesk: runner does `PATH=/tmp/plugins:$PATH <tool>`).
+
+## Why it happens
+The program runs a tool by **name** (`convert`, `tar`) and the OS finds it by searching `$PATH` in
+order. If a directory the attacker can write to comes first in `PATH` (uploads, plugins, `/tmp`),
+the attacker's file with the same name runs instead.
+```bash
+PATH=/tmp/plugins:$PATH tool-runner "$TOOL"       # upload /tmp/plugins/<tool> → it runs
+```
+
+## Fix
+- Call programs by **absolute path** (`/usr/bin/tar`); set a fixed safe `PATH`.
+- Never put user-writable directories in `PATH`; uploaded files not executable (`noexec` mount).
+
+**Explain it (exam)**: "Untrusted search path (CWE-426/427): the runner prepends the writable plugin
+directory to PATH, so an uploaded executable named like the tool is executed. Fix: absolute paths,
+fixed PATH, no executable uploads."

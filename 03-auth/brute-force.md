@@ -40,3 +40,25 @@ Full tool pages: [ffuf](../tools/ffuf.md), [hydra](../tools/hydra.md).
 Each attempt must GET the form, scrape the token, then POST → use `login_brute.py --csrf-field <name>`.
 
 Seen in: `auth13` (`vpnuser` / `qwerty`, no rate limit), DVWA "Brute Force" module.
+
+## Why it happens
+The login accepts unlimited attempts at full speed, and users pick common passwords
+(`qwerty`, `Summer2024`). With no rate limit, lockout or MFA, trying a wordlist is only a matter of
+time; differing responses (status, length, redirect) tell you when it worked.
+```python
+@app.post("/login")
+def login():                                    # no attempt counter, no delay, no CAPTCHA, no MFA
+    u = User.get(request.form["username"])
+    if u and u.password == request.form["password"]: return redirect("/home")
+    return "Invalid", 401
+```
+
+## Fix
+- Rate limiting / progressive delays per account **and** per IP; temporary lockout; CAPTCHA after N
+  failures; MFA.
+- Password policy that rejects common/breached passwords (check against a list like top-10k).
+- Same response for every failure; alerting on spikes.
+
+**Explain it (exam)**: "Improper restriction of excessive authentication attempts (CWE-307) + weak
+password (CWE-521): no rate limiting, so a dictionary attack found `vpnuser:qwerty`. Fix: rate
+limiting/lockout, MFA, banned-password list."

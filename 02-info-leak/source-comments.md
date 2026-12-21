@@ -17,3 +17,17 @@ Also look at:
 
 Seen in: `leak9` (flag in an HTML comment on `/`).
 Next if empty: [robots-sitemap](robots-sitemap.md).
+
+## Why it happens
+Developers leave notes in templates (`<!-- TODO remove test creds -->`) and HTML comments are
+sent to the browser — just not rendered. Same for hidden inputs, `data-*` attributes and inline JS.
+```html
+<!-- debug: flag{...} / admin pass is Summer2024 -->
+```
+
+## Fix
+- Use server-side template comments (`{# … #}` Jinja, `<%-- --%>` JSP) that never reach the client,
+  strip comments in the build (minifier), review the rendered HTML before release.
+
+**Explain it (exam)**: "Sensitive information in source code comments (CWE-615): the HTML comment on
+`/` contains the flag. Fix: server-side comments only, strip comments in production builds."

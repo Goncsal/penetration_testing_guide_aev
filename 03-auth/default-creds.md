@@ -32,3 +32,20 @@ the default across all of them (password spraying, CAPEC-565).
 
 Seen in: `auth1` (Basic `admin:admin123`), `auth10` (onboarding default `admin123` for one HR admin),
 DVWA `admin:password`, bWAPP `bee:bug`.
+
+## Why it happens
+Products ship with a known account (`admin:admin`, `tomcat:tomcat`) or onboarding gives everyone
+the same initial password, and nobody is forced to change it. The credentials are public (manuals,
+default-password lists), so "guessing" is just looking them up.
+```python
+User.create("admin", password="admin123")      # seeded at install, never changed
+```
+
+## Fix
+- No default passwords: generate a random one at install or force setting one on first login.
+- Force a change of initial/onboarding passwords; disable unused default accounts; strong password
+  policy.
+
+**Explain it (exam)**: "Use of default credentials (CWE-1392 / CWE-521): the admin console accepts the
+vendor default `admin:admin123`. Fix: unique random initial credentials, forced change on first
+login."

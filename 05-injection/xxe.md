@@ -44,3 +44,22 @@ JSON endpoints that also accept `Content-Type: application/xml`.
 
 Seen in: `inj4` (Catalogo: Java `DocumentBuilderFactory` defaults, entity in `<title>` reflected),
 bWAPP/Mutillidae XXE labs.
+
+## Why it happens
+The XML parser has **DTDs and external entities enabled** (the default in many older/Java parsers).
+A document can define `<!ENTITY x SYSTEM "file:///etc/passwd">` and use `&x;`; the parser replaces it
+with the file's content, which the app then shows (or sends out-of-band).
+```java
+DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();   // defaults: external entities ON
+Document d = f.newDocumentBuilder().parse(request.getInputStream());
+```
+
+## Fix
+- Disable DTDs/external entities:
+  `f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);`
+  Python: `defusedxml`; PHP: don't use `LIBXML_NOENT`.
+- Prefer JSON if XML isn't needed.
+
+**Explain it (exam)**: "XML external entity injection (CWE-611): the catalog import parses XML with
+external entities enabled; an entity pointing to `file:///flag/flag` is expanded into the reflected
+`<title>`. Fix: disable DOCTYPE/external entities."

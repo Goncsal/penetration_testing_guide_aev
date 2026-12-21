@@ -41,3 +41,26 @@ Encode it: `cat /flag/flag | base64`, `| xxd -p`, `| rev`, or exfil → [cmdi-bl
 
 Seen in: `inj2` (strips `; | & $ \``, newline passes), `inj7` (strips `; | &`, `$()` passes),
 `inj8` (blacklist, `/flag/*` glob), `inj13` (word `flag` filtered).
+
+## Why it happens
+The developer kept the shell and tried to **block dangerous characters** (a denylist), but the
+shell has many separators and expansion syntaxes (`;` `|` `&` newline `$()` backticks `${IFS}`
+globbing, quotes inside words). Any one the list forgets still splits the command.
+```python
+host = re.sub(r"[;|&$`]", "", host)          # newline (%0a) not removed → "127.0.0.1\ncat /flag/flag"
+os.system("ping -c 1 " + host)
+```
+
+## Fix
+```python
+subprocess.run(f"ping -c 1 {host}", shell=True)                 # vulnerable: a shell parses host
+subprocess.run(["ping", "-c", "1", "--", host], shell=False)    # fixed: host is one argument, no shell
+```
+- Validate the **shape** with an allowlist (`^[a-zA-Z0-9.-]{1,253}$` for a hostname, an IP parser).
+- Better: use a library instead of a program (Python `socket`, `tarfile`, `shutil`).
+- Run with least privilege (no access to `/flag`, read-only FS).
+- Denylists are the wrong tool: validate against what **is allowed**, not what isn't.
+
+**Explain it (exam)**: "OS command injection (CWE-78) through an incomplete denylist (CWE-184): `;|&$`
+are stripped but the newline is not, and the shell treats it as a command separator. Fix: no shell
++ allowlist validation."

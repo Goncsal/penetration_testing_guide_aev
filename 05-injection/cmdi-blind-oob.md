@@ -39,3 +39,24 @@ Listener: `python scripts/xss/catch_server.py --port 443` or `nc -lvnp 443`
 → [11-post-exploitation/reverse-shells.md](../11-post-exploitation/reverse-shells.md)
 
 Seen in: `inj7` (DeskOne: `echo <line> >> /tmp/tickets.log`, read via `/log`).
+
+## Why it happens
+Same root cause as [cmdi](cmdi.md) — input reaches a shell — but the command's output isn't
+returned (it goes to a log, a file, or nowhere). The injection still runs, so you exfiltrate via
+time (`sleep`), a file you can read later, or a network request to yourself.
+```python
+os.system(f"echo {line} >> /tmp/tickets.log")       # line = "$(cat /flag/flag)" → written to the log
+```
+
+## Fix
+```python
+subprocess.run(f"ping -c 1 {host}", shell=True)                 # vulnerable: a shell parses host
+subprocess.run(["ping", "-c", "1", "--", host], shell=False)    # fixed: host is one argument, no shell
+```
+- Validate the **shape** with an allowlist (`^[a-zA-Z0-9.-]{1,253}$` for a hostname, an IP parser).
+- Better: use a library instead of a program (Python `socket`, `tarfile`, `shutil`).
+- Run with least privilege (no access to `/flag`, read-only FS).
+
+**Explain it (exam)**: "Blind OS command injection (CWE-78): output isn't shown, but `$(cat /flag/flag)`
+inside the logged line is executed by the shell and its result written to the readable log. Fix: no
+shell; write files with the language's file API."

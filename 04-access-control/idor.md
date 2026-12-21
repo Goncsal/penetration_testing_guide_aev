@@ -34,3 +34,23 @@ Fuzz names: [parameter-discovery](../01-recon/parameter-discovery.md).
 - Negative / zero / huge ids, `1.0`, `01`, `%20 1`.
 
 Seen in: `notes1` (guest reads admin's note 3), `leak5` (admin id in JS + `?verbose=true`).
+
+## Why it happens
+The app uses an id from the request to fetch an object and checks **that you are logged in**, but
+not **that the object is yours**. Sequential ids make the other objects trivial to find.
+```python
+@app.get("/notes/<int:nid>")
+@login_required
+def note(nid):
+    return Note.get(nid).to_json()          # no "note.owner_id == current_user.id" check
+```
+
+## Fix
+- Check ownership/permission for **every object access** (`Note.query.filter_by(id=nid,
+  owner_id=current_user.id)`), deny by default.
+- Random ids (UUIDs) reduce guessing but are **not** a fix on their own.
+- Don't return extra fields on `?verbose=true`/debug flags; explicit response schemas.
+
+**Explain it (exam)**: "Insecure direct object reference / authorization bypass through user-controlled
+key (CWE-639): changing `id=3` returns another user's note because the server never checks ownership.
+Fix: per-object authorization checks."

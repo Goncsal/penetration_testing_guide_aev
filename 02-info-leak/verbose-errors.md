@@ -28,3 +28,21 @@ Different error **text, status, length or timing** for different inputs = an ora
 - prefix check → [oracles](oracles.md)
 
 Seen in: `leak10` (`/crash` returns a traceback containing the flag), `sqli2` (DB error echoed).
+
+## Why it happens
+The app runs in debug mode or its error handler returns the exception to the user. Stack traces
+show code, file paths, variable values, SQL queries and secrets.
+```python
+app.run(debug=True)                              # Werkzeug traceback (+ console) on every error
+# or
+except Exception as e: return traceback.format_exc(), 500
+```
+
+## Fix
+- `debug=False` in production; a global error handler that logs the details server-side and returns
+  a generic page with a reference id.
+- Never put secrets in exception messages.
+
+**Explain it (exam)**: "Error message containing sensitive information (CWE-209): forcing an error on
+`/crash` returns the full traceback including the flag. Fix: disable debug, generic error pages,
+server-side logging."
