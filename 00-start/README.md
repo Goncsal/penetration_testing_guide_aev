@@ -1,5 +1,7 @@
 # 00 — Start here
 
+**On a live chall, start at [../paths/README.md](../paths/README.md)**: decision trees that send you here when you need detail.
+
 1. [First 10 minutes on any challenge](01-first-10-minutes.md)
 2. [What vulnerability is it? (symptom → class)](02-what-vuln-is-it.md)
 3. [Reading the challenge hint (haiku, title, CWE)](03-reading-hints.md)

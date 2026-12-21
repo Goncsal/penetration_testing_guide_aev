@@ -1,5 +1,7 @@
 # 05 — Injection (CWE-77 family) & friends
 
+> **Decision tree (probe → what you see → next):** [paths/cmdi](../paths/cmdi.md) · [ssti](../paths/ssti.md) · [file-read](../paths/file-read.md) · [upload](../paths/upload.md) · [deserialization](../paths/deserialization.md)
+
 One mistake everywhere: **data handed to an interpreter that treats part of it as code**.
 Identify the interpreter → speak its syntax.
 
@@ -22,6 +24,7 @@ Identify the interpreter → speak its syntax.
 | bash env parsing (CVE-2014-6271) | CGI scripts | [shellshock](shellshock.md) |
 | LLM prompt (CWE-1427) | chatbot/agent | [prompt-injection](prompt-injection.md) |
 | GraphQL API (`/graphql`) | `{"query":…}` bodies, GraphiQL page | [graphql](graphql.md) (schema → hidden fields, IDOR, SQLi in args) |
+| MongoDB query (CWE-943) | JSON login on Node, `{"$ne":"x"}` | [nosqli](nosqli.md) |
 | SQL | → [06-sqli](../06-sqli/README.md) |
 | HTML/JS in browser | → [07-xss](../07-xss-client-side/README.md) |
 

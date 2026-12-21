@@ -1,5 +1,7 @@
 # 02 — Information leakage
 
+> **Decision tree (probe → what you see → next):** [paths/recon-leak](../paths/recon-leak.md)
+
 The app hands you the secret if you look in the right place. Check in this order (cheapest first):
 
 | # | Check | One-liner | Note |

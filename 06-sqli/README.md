@@ -1,5 +1,7 @@
 # 06 — SQL injection (CWE-89)
 
+> **Decision tree (probe → what you see → next):** [paths/sqli](../paths/sqli.md)
+
 Every SQLi is the same 4 moves. Only **move 3** (how the data comes back to you) changes the
 technique.
 

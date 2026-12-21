@@ -42,6 +42,7 @@ The one idea behind most of them: **the program trusts something the user contro
 | IDOR | checks login, not ownership of the object | per-object authorization | 639 | [idor](../04-access-control/idor.md) |
 | Forced browsing / 403 bypass | link hidden but route unprotected; proxy vs app path mismatch | authorization in the app, deny by default | 425/862 | [forced-browsing](../04-access-control/forced-browsing.md) |
 | Mass assignment | whole request body bound to the model | allowlist writable fields | 915 | [mass-assignment](../04-access-control/mass-assignment.md) |
+| Business logic | format validated, not meaning (negative amounts, skipped steps, races) | server-side range/state checks, transactions | 840/841/362 | [business-logic](../04-access-control/business-logic.md) |
 
 ## Injection (data becomes code)
 | Vuln | Why it happens | Fix | CWE | Note |
@@ -64,6 +65,7 @@ The one idea behind most of them: **the program trusts something the user contro
 | File upload | executable extension stored in web root | random names outside web root, allowlist | 434 | [file-upload](../05-injection/file-upload.md) |
 | Shellshock | old bash runs code after function defs in env vars (CGI headers) | patch bash | 78 | [shellshock](../05-injection/shellshock.md) |
 | GraphQL | resolvers without authz / with SQL concat; introspection on | per-resolver authz, params, no introspection | 862/89 | [graphql](../05-injection/graphql.md) |
+| NoSQL injection | request object passed into a Mongo query, `{"$ne":…}` becomes an operator | cast to string, schema validation | 943 | [nosqli](../05-injection/nosqli.md) |
 | Prompt injection | instructions and data in one channel for the LLM | secrets/authz outside the model | 1427 | [prompt-injection](../05-injection/prompt-injection.md) |
 
 ## Client side

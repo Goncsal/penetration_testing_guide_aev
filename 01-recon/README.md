@@ -1,5 +1,7 @@
 # 01 — Recon & enumeration
 
+> **Decision tree (probe → what you see → next):** [paths/recon-leak](../paths/recon-leak.md)
+
 Goal: know **what runs**, **what version**, and **every reachable path/parameter** before attacking.
 
 | Step | Note |

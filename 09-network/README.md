@@ -1,5 +1,7 @@
 # 09 — Network services
 
+> **Decision tree (probe → what you see → next):** [paths/network](../paths/network.md)
+
 Scan first: [port-scanning](../01-recon/port-scanning.md). Then per service:
 
 | Port | Service | First checks |

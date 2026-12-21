@@ -1,5 +1,7 @@
 # What vulnerability is it? (symptom → class)
 
+Same idea as a step-by-step tree: [../paths/README.md §2](../paths/README.md#2-first-look-at-the-url-5-min-same-every-time).
+
 Match what you observe to the most likely class, then follow the link. Several can apply — try the
 cheapest first.
 
@@ -21,6 +23,8 @@ cheapest first.
 | File upload (avatar, attachment, plugin, theme) | Upload → webshell | [file-upload](../05-injection/file-upload.md) |
 | Old CGI (`/cgi-bin/*.sh`, `.cgi`), Apache + bash | Shellshock | [shellshock](../05-injection/shellshock.md) |
 | Search / filter / numeric id / login backed by a DB | SQL injection | [06-sqli](../06-sqli/README.md) |
+| JSON login/search on Node/Express, `'` does nothing | NoSQL injection (`{"$ne":"x"}`) | [nosqli](../05-injection/nosqli.md) |
+| Money, loans, transfers, coupons, quantities, multi-step wizard | Business logic (negative amounts, skipped steps, races) | [business-logic](../04-access-control/business-logic.md) |
 | Input echoed back in the page | Reflected XSS (or SSTI if `{{7*7}}` → 49!) | [07-xss](../07-xss-client-side/README.md) |
 | Notes/comments/guestbook shown to others | Stored XSS (or stored SQLi/cmdi) | [stored](../07-xss-client-side/stored.md) |
 | URL param / `#fragment` read by JS, not in server HTML | DOM XSS | [dom](../07-xss-client-side/dom.md) |

@@ -44,7 +44,8 @@ Burp/ZAP on, click everything, submit every form, log in with given creds. Note:
 - every **"bot"/background feature** (link checker, report viewer, scheduler) — these are attack gadgets
 
 ## 7. Decide the class
-Go to [02-what-vuln-is-it.md](02-what-vuln-is-it.md) with what you saw.
+Go to [02-what-vuln-is-it.md](02-what-vuln-is-it.md) with what you saw, then follow that class's
+decision tree in [../paths/](../paths/README.md) top to bottom.
 
 ## 8. Confirm before exploiting
 Baseline / break / repair on that input → [10-is-it-vulnerable.md](10-is-it-vulnerable.md).

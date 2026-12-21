@@ -1,5 +1,7 @@
 # 10 — Binary exploitation (pwn)
 
+> **Decision tree (probe → what you see → next):** [paths/pwn](../paths/pwn.md)
+
 You get a binary (`vuln`) and `nc host port`. Workflow:
 
 1. **Recon the binary** → [binary-recon](binary-recon.md) (`file`, `checksec`, `strings`, symbols like `win`)

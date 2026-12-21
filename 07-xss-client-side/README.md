@@ -1,5 +1,7 @@
 # 07 — XSS & client-side attacks
 
+> **Decision tree (probe → what you see → next):** [paths/xss](../paths/xss.md)
+
 XSS = your HTML/JS runs in **someone else's browser** on the target origin. In CTFs the "someone"
 is either you (flag gated by something only page JS can do) or a **bot/admin** that visits pages.
 

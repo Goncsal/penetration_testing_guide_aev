@@ -1,5 +1,7 @@
 # 03 — Authentication & session failures (OWASP A07)
 
+> **Decision tree (probe → what you see → next):** [paths/auth-login](../paths/auth-login.md) (get in) · [paths/auth-escalate](../paths/auth-escalate.md)
+
 Identification (who you claim), authentication (proof), session management (how the proof is
 remembered). Break any one → act as someone else. **There is no client-side security model**:
 anything the client sends (headers, cookies, hidden fields, tokens) can be forged.

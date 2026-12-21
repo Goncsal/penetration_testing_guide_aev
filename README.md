@@ -8,8 +8,13 @@ Goal: land on an unknown challenge, follow the links, get the flag — using onl
 
 ## How to use it
 
+**Fastest route: [paths/README.md](paths/README.md)**: one decision tree per vuln type. Each step
+gives the probe to send and a "you see → go to" table, simplest branch first. They end in
+[paths/next.md](paths/next.md) ("I got creds / a file / RCE / a hash, now what?") for chained exam challs.
+
 ```
-START ─► 00-start/01-first-10-minutes.md      (recon every challenge the same way)
+START ─► paths/README.md                       (card + first look → pick ONE path, follow it top to bottom)
+      ─► 00-start/01-first-10-minutes.md      (recon every challenge the same way)
       ─► 00-start/02-what-vuln-is-it.md        (symptom → most-likely vuln class)
       ─► <category>/README.md                  (triage inside the class)
       ─► 00-start/10-is-it-vulnerable.md       (CONFIRM it before exploiting: baseline / break / repair)
@@ -25,12 +30,13 @@ ending with **Why it happens → Fix → Explain it (exam)** (all in one table: 
 
 | Folder | What's inside |
 |---|---|
+| [**paths**](paths/README.md) | **Decision trees, open-chall → flag**: recon-leak, auth-login, auth-escalate, sqli, cmdi, ssti, file-read, upload, deserialization, xss, network, pwn, next |
 | [00-start](00-start/) | Methodology, triage table, hint-reading, flag locations, local lab, CVE research, write-ups, [why it happens & fix](00-start/09-why-and-fix.md) |
 | [01-recon](01-recon/README.md) | Port scan, fingerprinting, content discovery, vhosts, parameters |
 | [02-info-leak](02-info-leak/README.md) | Comments, backups, listings, `.git`, debug routes, errors, JS secrets, oracles |
 | [03-auth](03-auth/README.md) | Default creds, brute force, enumeration, cookies, sessions, JWT, reset tokens |
-| [04-access-control](04-access-control/README.md) | IDOR, hidden params, forced browsing, method tampering |
-| [05-injection](05-injection/README.md) | OS cmd injection (+filters, WAF, 2nd order, PATH), SSTI, XXE, SSRF, deserialization, LFI, upload |
+| [04-access-control](04-access-control/README.md) | IDOR, hidden params, forced browsing, method tampering, business logic |
+| [05-injection](05-injection/README.md) | OS cmd injection (+filters, WAF, 2nd order, PATH), SSTI, XXE, SSRF, deserialization, LFI, upload, NoSQL |
 | [06-sqli](06-sqli/README.md) | Detection, auth bypass, UNION, error, boolean, time, OOB, INTO OUTFILE, INSERT |
 | [07-xss-client-side](07-xss-client-side/README.md) | Reflected / stored / DOM XSS, filter bypass, cookie theft, CSRF, CORS |
 | [08-vuln-apps](08-vuln-apps/README.md) | DVWA, bWAPP, Juice Shop, Mutillidae, WordPress (incl. admin → reverse shell) |

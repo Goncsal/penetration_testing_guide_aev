@@ -1,5 +1,7 @@
 # CWE → note
 
+Which **path** (decision tree) to start from for a set of CWEs: [paths/README §0](../paths/README.md#0-read-the-card-1-min).
+
 | CWE | Name | Note |
 |---|---|---|
 | 22 | Path traversal | [lfi-path-traversal](../05-injection/lfi-path-traversal.md) |
@@ -25,6 +27,7 @@
 | 330 / 331 | Insufficient randomness/entropy | [predictable-tokens](../03-auth/predictable-tokens.md) |
 | 347 | Improper signature verification | [jwt](../03-auth/jwt.md) |
 | 352 | CSRF | [csrf](../07-xss-client-side/csrf.md) |
+| 362 | Race condition | [business-logic](../04-access-control/business-logic.md) |
 | 384 | Session fixation | [session-fixation](../03-auth/session-fixation.md) |
 | 426 | Untrusted search path | [cmdi-path-hijack](../05-injection/cmdi-path-hijack.md) |
 | 434 | Unrestricted upload | [file-upload](../05-injection/file-upload.md) |
@@ -42,9 +45,11 @@
 | 624 | Executable regex | [code-injection](../05-injection/code-injection.md) |
 | 639 | IDOR (user-controlled key) | [idor](../04-access-control/idor.md) |
 | 640 | Weak password recovery | [password-reset](../03-auth/password-reset.md) |
+| 840 / 841 | Business logic / workflow not enforced | [business-logic](../04-access-control/business-logic.md) |
 | 915 | Mass assignment | [mass-assignment](../04-access-control/mass-assignment.md) |
 | 917 | Expression language injection | [code-injection](../05-injection/code-injection.md#expression-languages-cwe-917) |
 | 918 | SSRF | [ssrf](../05-injection/ssrf.md) |
+| 943 | NoSQL injection | [nosqli](../05-injection/nosqli.md) |
 | 1104 | Unmaintained third-party components | [06-cve-research](../00-start/06-cve-research.md), [wordpress](../08-vuln-apps/wordpress.md) |
 | 1336 | Template injection | [ssti](../05-injection/ssti.md) |
 | 1427 | Prompt injection | [prompt-injection](../05-injection/prompt-injection.md) |
